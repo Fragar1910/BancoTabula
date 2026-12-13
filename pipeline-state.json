@@ -2,28 +2,28 @@
   "sddVersion": "2.4.1",
   "hooksVersion": 2,
   "currentStage": "spec-auditor",
-  "lastUpdated": "2026-12-13T13:36:01Z",
+  "lastUpdated": "2026-12-13T16:10:32Z",
   "stages": {
     "requirements-engineer": {
       "status": "done",
-      "outputHash": "eb3bd90b9ee28ce6",
-      "lastRun": "2026-12-13T13:07:40Z",
+      "outputHash": "b8e1fe5131e180cd",
+      "lastRun": "2026-12-13T16:10:32Z",
       "staleReason": null,
       "source": "import + reverse-engineer"
     },
     "specifications-engineer": {
       "status": "done",
-      "outputHash": "dacfe3fe7f644f37",
-      "lastRun": "2026-12-13T13:36:01Z",
+      "outputHash": "20ae79da2839fde9",
+      "lastRun": "2026-12-13T16:10:32Z",
       "staleReason": null,
       "source": "import + reverse-engineer",
       "note": "completo: contracts.md y adr/ generados (G-12 cerrado)"
     },
     "spec-auditor": {
-      "status": "done",
+      "status": "stale",
       "outputHash": "a6045d63b74cd2b5",
       "lastRun": "2026-12-13T13:36:01Z",
-      "staleReason": null,
+      "staleReason": "CHG-2026-12-13-001: re-auditoría focalizada pendiente",
       "gate": "PENDING_REAUDIT",
       "report": "audits/AUDIT-v1.0.md",
       "findings": {
@@ -50,21 +50,21 @@
       "status": "stale",
       "outputHash": "3b81198df5748495",
       "lastRun": "2026-12-13T12:45:39Z",
-      "staleReason": "reconcile 2026-12-13: specs actualizadas (DIV-002/004/011 requieren escenarios)",
+      "staleReason": "CHG-2026-12-13-001",
       "source": "reverse-engineer"
     },
     "plan-architect": {
       "status": "stale",
       "outputHash": "49ec7c444cbd8a73",
       "lastRun": "2026-12-13T12:45:39Z",
-      "staleReason": "reconcile 2026-12-13: CR-001/CR-002 y defectos nuevos",
+      "staleReason": "CHG-2026-12-13-001 + reconcile",
       "source": "reverse-engineer"
     },
     "task-generator": {
       "status": "stale",
       "outputHash": "ee0be227717d75dc",
       "lastRun": "2026-12-13T12:45:39Z",
-      "staleReason": "reconcile 2026-12-13: TASK-DEFECTS.md añadido a mano por reconcile",
+      "staleReason": "CHG-2026-12-13-001 + reconcile",
       "source": "reverse-engineer (retroactivo)"
     },
     "task-implementer": {
@@ -102,5 +102,13 @@
     "defectTasks": 5,
     "changeRequests": 2,
     "report": "reconciliation/RECONCILIATION-REPORT.md"
-  }
+  },
+  "changes": [
+    {
+      "id": "CHG-2026-12-13-001",
+      "report": "changes/CHANGE-REPORT-2026-12-13-001.md",
+      "crs": 8,
+      "cascade": "manual"
+    }
+  ]
 }
