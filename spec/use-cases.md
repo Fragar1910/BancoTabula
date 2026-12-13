@@ -81,22 +81,39 @@
 
 ## UC-012 Demo on-chain para visitantes
 - **Actor:** Visitante con billetera (Amoy o Anvil)
-- **Flujo principal:** 1. Conecta la billetera (RainbowKit). 2. Alta exprés (`DemoOnboarding`). 3. Grifo de EURd. 4. Aportar → disponer → devolver todo → retirar. 5. La web refresca `positionOf`, los saldos y el NAV cada 8 s.
-- **Requisitos:** REQ-DEMO-001, REQ-DEMO-002, REQ-WEB-003…005 · **Origen:** SPEC.md:L101
+- **Precondición:** contratos desplegados (direcciones distintas de cero), billetera con gas (POL) en la red de los contratos y web publicada (REQ-WEB-006).
+- **Flujo principal:** 1. Conecta la billetera (RainbowKit). 2. Alta exprés (`DemoOnboarding.onboard`). 3. Grifo de EURd. 4. Aportar (con `approve` previo si hace falta, REQ-WEB-009) → disponer → devolver todo (con `approve` de EURd) → retirar. 5. La web refresca `positionOf`, los saldos y el NAV cada 8 s; cada transacción queda en el historial con enlace al explorador (REQ-WEB-008).
+- **Alternativos:** A1. Contratos no desplegados → la pestaña muestra instrucciones de despliegue (REQ-WEB-010). A2. Red distinta → la web ofrece cambiar de red (REQ-WEB-010). A3. Firma rechazada o transacción revertida → toast de error y registro en el historial. A4. Sin POL → enlace al faucet de Polygon. A5. Grifo en cooldown → `FaucetCooldown` (REQ-DEMO-005). A6. Visitante ya dado de alta → `AlreadyOnboarded`. A7. Tras el alta y antes de aportar, HF = 0 por la comisión de apertura (REQ-FEE-007; F-01).
+- **Postcondición:** el visitante ha recorrido el ciclo completo y la posición queda sin obligaciones.
+- **Requisitos:** REQ-DEMO-001…005, REQ-WEB-003…006, REQ-WEB-008…010 · **Origen:** SPEC.md:L101 · *(AUDIT INC-003)*
 
 ## UC-013 Demo automática simulada
 - **Actor:** Presentador o visitante (sin billetera)
-- **Flujo principal:** 1. Abre `/demo`. 2. Pulsa «Demo automática». 3. El simulador reproduce el ciclo de crédito con las fórmulas del contrato.
-- **Requisitos:** REQ-WEB-001, REQ-WEB-002 · **Origen:** SPEC.md:L99-100
+- **Precondición:** ninguna (no necesita red).
+- **Flujo principal:** 1. Abre `/demo` y elige «Simulación guiada». 2. Pulsa «Demo automática». 3. Los 8 pasos se ejecutan cada 2,5 s (REQ-WEB-011). 4. El panel y el registro de eventos muestran la posición y los ingresos del banco.
+- **Alternativos:** A1. Un paso falla (p. ej. supera el LTV) → la demo automática se detiene. A2. Ejecución manual paso a paso. A3. Escenario opcional de liquidación fuera del recorrido principal (REQ-WEB-011). A4. «Reiniciar» → estado inicial.
+- **Postcondición:** ciclo completo simulado con importes ×1 000 respecto a la demo on-chain (REQ-WEB-002).
+- **Requisitos:** REQ-WEB-001, REQ-WEB-002, REQ-WEB-011 · **Origen:** SPEC.md:L99-100 · *(AUDIT INC-003)*
 
 ## UC-014 Comparar el estrés bitcoin frente al monetario [INFERRED]
 - **Actor:** Presentador o visitante
+- **Precondición:** ninguna.
 - **Flujo principal:** 1. Abre `/demo` (pestaña por defecto). 2. Elige la caída del mercado (preset o deslizador) y el LTV inicial. 3. La web compara el HF, la liquidación y la penalización con colateral bitcoin (parámetros orientativos tipo Aave) y con el monetario (parámetros del piloto, sensibilidad 1/50).
-- **Requisitos:** REQ-WEB-007 · **Código:** `web/src/components/demo/StressCompare.tsx`
+- **Alternativos:** A1. «Misma caída» activado → el monetario sufre la misma caída que bitcoin (sin el factor 1/50).
+- **Postcondición:** ninguna (solo visualización).
+- **Supuestos:** los parámetros de bitcoin, el factor 1/50 y el preset «Dic. 2026: −28 % en 7 días» son **hipótesis sin fuente** (AUDIT AMB-005, deferred).
+- **Requisitos:** REQ-WEB-007 · **Código:** `web/src/components/demo/StressCompare.tsx` · *(AUDIT INC-003)*
 
 ## UC-015 Gestión operativa del banco [INFERRED]
-- **Actores:** `LENDER_ROLE` (aporta y retira liquidez), `RISK_ROLE` (cambia RiskParams y FeeParams), `DEFAULT_ADMIN_ROLE` (`setTreasury`, `setConfig` del oráculo, `setIdentityRegistry`), `GUARDIAN_ROLE` (`suspend` manual del oráculo).
-- **Requisitos:** REQ-CREDIT-009/015, REQ-RISK-001…005, REQ-ORACLE-007/008, REQ-TOKEN-009 · **Código:** ver `spec/contracts.md` §4.1
+Un flujo por actor *(AUDIT INC-003)*. Precondición común: el llamante tiene el rol indicado; si no, la operación revierte con `AccessControlUnauthorizedAccount`.
+
+| Actor | Flujo principal | Alternativos | Postcondición | REQ |
+|---|---|---|---|---|
+| Tesorería del banco (`LENDER_ROLE`) | `supplyLiquidity(x)` / `withdrawLiquidity(x, to)` | x = 0 → `ZeroAmount`; x > caja → `InsufficientLiquidity` | caja del pool ± x | REQ-CREDIT-009, REQ-CREDIT-014 |
+| Comité de riesgos (`RISK_ROLE`) | `setRiskParams` / `setFeeParams` con preaviso (ADR-010) | fuera de límites → `InvalidParams` | parámetros vigentes desde la fecha efectiva (INV-011) | REQ-RISK-001…005 |
+| Administrador (`DEFAULT_ADMIN_ROLE`) | `setTreasury`, `setConfig` del oráculo, `setIdentityRegistry` del token | dirección cero → `ZeroAddress`; configuración inválida → `InvalidConfig` | configuración actualizada, con evento | REQ-CREDIT-015, REQ-ORACLE-008, REQ-TOKEN-009 |
+| Guardián (`GUARDIAN_ROLE`) | `suspend()` manual del oráculo | — | oráculo suspendido (sin evento, REQ-ORACLE-007) | REQ-ORACLE-007 |
+| Agente (`AGENT_ROLE`) | `setAddressFrozen`, `forcedTransfer`, `pause` del token | destino de `forcedTransfer` no verificado → `NotVerified` | estado del token actualizado | REQ-TOKEN-003/004, REQ-OPS-004 |
 
 ## UC-016 Rescate del colateral de un prestatario sin KYC *(AUDIT SIL-001)*
 - **Actor:** rol autorizado del banco (operaciones de KYC, en coordinación con el agente de transferencias)
