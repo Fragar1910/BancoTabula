@@ -1,0 +1,68 @@
+{
+  "adoption": {
+    "present": true,
+    "onboarding": {
+      "present": true,
+      "scenario": "brownfield-with-docs",
+      "scenarioName": "Brownfield con documentación (SPEC.md + diagramas) y fuertes señales de tests-as-spec",
+      "confidence": 0.70,
+      "healthScore": 43,
+      "dimensions": { "requirements": 50, "specs": 50, "tests": 53, "architecture": 53, "traceability": 27, "codeQuality": 30, "pipelineState": 0 },
+      "actionPlan": [
+        { "step": 1, "skill": "setup", "description": "Inicializar pipeline-state.json y hooks v2", "effort": "low" },
+        { "step": 2, "skill": "import", "description": "SPEC.md + diagramas → requisitos EARS y specs", "effort": "medium" },
+        { "step": 3, "skill": "reverse-engineer", "description": "Completar desde el código (test-first en web3)", "effort": "high" },
+        { "step": 4, "skill": "reconcile", "description": "Divergencias spec ↔ código", "effort": "medium" },
+        { "step": 5, "skill": "spec-auditor", "description": "Auditar y corregir specs (+ --fix)", "effort": "medium" },
+        { "step": 6, "skill": "security-auditor", "description": "Postura de seguridad DeFi", "effort": "medium" },
+        { "step": 7, "skill": "test-planner", "description": "Plan de pruebas y paridad simulador/contrato", "effort": "medium" },
+        { "step": 8, "skill": "plan-architect", "description": "Arquitectura y ADRs", "effort": "medium" },
+        { "step": 9, "skill": "traceability-check", "description": "Cadena REQ → UC → INV → test → código", "effort": "low" }
+      ],
+      "signals": ["has_source_code", "has_non_sdd_spec", "has_mermaid_diagrams", "has_foundry_tests_28", "no_web_tests", "no_ci", "no_git_initially", "no_pipeline_state"]
+    },
+    "reverseEngineering": {
+      "present": true,
+      "findings": {
+        "total": 28,
+        "bySeverity": { "critical": 0, "high": 2, "medium": 11, "low": 9, "info": 6 },
+        "byCategory": { "IMPLICIT-RULE": 14, "TECH-DEBT": 6, "WORKAROUND": 3, "DEAD-CODE": 2, "ORPHAN": 2, "INFRASTRUCTURE": 1, "INFERRED": 0 },
+        "topFindings": [
+          { "id": "F-02", "severity": "high", "category": "IMPLICIT-RULE", "description": "La identidad del pool caduca (365 días) y bloquea todo el colateral" },
+          { "id": "F-03", "severity": "high", "category": "IMPLICIT-RULE", "description": "Con KYC caducado el cliente no puede recuperar su colateral" },
+          { "id": "F-01", "severity": "medium", "category": "IMPLICIT-RULE", "description": "HF = 0,00 en rojo tras el alta (comisión de apertura sin colateral)" },
+          { "id": "F-04", "severity": "medium", "category": "IMPLICIT-RULE", "description": "resume() revalidaba un NAV caducado (corregido: TASK-DEF-001)" },
+          { "id": "F-05", "severity": "medium", "category": "IMPLICIT-RULE", "description": "Todos los roles en la clave del deployer" }
+        ]
+      },
+      "inventory": { "totalFiles": 33, "totalLOC": 3075, "byLayer": { "Backend": 14, "Frontend": 19, "Infrastructure": 0 } }
+    },
+    "reconciliation": {
+      "present": true,
+      "alignmentPercentage": 97,
+      "divergences": {
+        "total": 51,
+        "byType": { "NEW_FUNCTIONALITY": 36, "BEHAVIORAL_CHANGE": 5, "REFACTORING": 2, "BUG_OR_DEFECT": 5, "REMOVED_FEATURE": 0, "AMBIGUOUS": 3 },
+        "resolved": 50,
+        "pending": 1
+      },
+      "delta": { "specsAdded": 0, "specsModified": 3, "reqsAdded": 1, "reqsModified": 8 }
+    },
+    "import": {
+      "present": true,
+      "sources": [
+        { "format": "markdown", "file": "specs/SPEC.md", "itemCount": 101, "mappedCount": 98 }
+      ],
+      "totals": { "itemsProcessed": 101, "itemsMapped": 98, "itemsSkipped": 3 },
+      "quality": { "completeness": 97.0, "duplicatesFound": 0, "conflictsFound": 0 },
+      "artifactsGenerated": { "requirements": 66, "useCases": 13, "apiContracts": 0 }
+    }
+  },
+  "adoptionStats": {
+    "overallAdoptionScore": 43,
+    "overallAdoptionGrade": "D",
+    "criticalFindingsCount": 0,
+    "highFindingsCount": 2,
+    "alignmentPercentage": 97
+  }
+}

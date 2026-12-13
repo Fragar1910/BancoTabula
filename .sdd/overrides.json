@@ -1,0 +1,174 @@
+{
+  "_comment": "Generado desde requirements/REQUIREMENTS.md §13 (Ref. código) y §14 (traza de REQ importados). Origen: reverse-engineer 2026-12-13.",
+  "pin": [
+    {
+      "file": "web/src/app/arquitectura/page.tsx",
+      "refs": [
+        "REQ-WEB-001"
+      ]
+    },
+    {
+      "file": "web/src/app/demo/page.tsx",
+      "refs": [
+        "REQ-WEB-001"
+      ]
+    },
+    {
+      "file": "web/src/app/page.tsx",
+      "refs": [
+        "REQ-WEB-001"
+      ]
+    },
+    {
+      "file": "web/src/components/demo/OnchainDemo.tsx",
+      "refs": [
+        "REQ-WEB-003",
+        "REQ-WEB-009",
+        "REQ-WEB-010"
+      ]
+    },
+    {
+      "file": "web/src/components/demo/SimulatedDemo.tsx",
+      "refs": [
+        "REQ-WEB-002",
+        "REQ-WEB-011"
+      ]
+    },
+    {
+      "file": "web/src/components/demo/StressCompare.tsx",
+      "refs": [
+        "REQ-WEB-007"
+      ]
+    },
+    {
+      "file": "web/src/components/demo/TxHistory.tsx",
+      "refs": [
+        "REQ-WEB-008"
+      ]
+    },
+    {
+      "file": "web/src/config/contracts.ts",
+      "refs": [
+        "REQ-WEB-010"
+      ]
+    },
+    {
+      "file": "web/src/hooks/useTx.ts",
+      "refs": [
+        "REQ-WEB-008"
+      ]
+    },
+    {
+      "file": "web/src/lib/simulator.ts",
+      "refs": [
+        "REQ-WEB-002"
+      ]
+    },
+    {
+      "file": "web/src/lib/wagmi.ts",
+      "refs": [
+        "REQ-WEB-005"
+      ]
+    },
+    {
+      "file": "web/vercel.json",
+      "refs": [
+        "REQ-WEB-006"
+      ]
+    },
+    {
+      "file": "web3/script/Deploy.s.sol",
+      "refs": [
+        "REQ-KYC-005",
+        "REQ-OPS-005",
+        "REQ-ORACLE-006",
+        "REQ-RISK-004"
+      ]
+    },
+    {
+      "file": "web3/src/CollateralLendingPool.sol",
+      "refs": [
+        "REQ-CREDIT-001",
+        "REQ-CREDIT-002",
+        "REQ-CREDIT-003",
+        "REQ-CREDIT-004",
+        "REQ-CREDIT-007",
+        "REQ-CREDIT-008",
+        "REQ-CREDIT-009",
+        "REQ-CREDIT-011",
+        "REQ-CREDIT-012",
+        "REQ-CREDIT-013",
+        "REQ-CREDIT-014",
+        "REQ-CREDIT-015",
+        "REQ-CREDIT-016",
+        "REQ-CREDIT-017",
+        "REQ-CREDIT-018",
+        "REQ-CREDIT-019",
+        "REQ-FEE-001",
+        "REQ-FEE-003",
+        "REQ-FEE-004",
+        "REQ-FEE-005",
+        "REQ-FEE-006",
+        "REQ-FEE-007",
+        "REQ-LIQ-001",
+        "REQ-LIQ-002",
+        "REQ-LIQ-006",
+        "REQ-LIQ-007",
+        "REQ-LIQ-008",
+        "REQ-LIQ-009",
+        "REQ-NFR-SEC-006",
+        "REQ-OPS-001",
+        "REQ-OPS-003",
+        "REQ-RISK-001",
+        "REQ-RISK-005"
+      ]
+    },
+    {
+      "file": "web3/src/EuroStablecoinMock.sol",
+      "refs": [
+        "REQ-DEMO-001",
+        "REQ-DEMO-005"
+      ]
+    },
+    {
+      "file": "web3/src/IdentityRegistry.sol",
+      "refs": [
+        "REQ-KYC-001",
+        "REQ-KYC-004",
+        "REQ-KYC-006"
+      ]
+    },
+    {
+      "file": "web3/src/MMFShareToken.sol",
+      "refs": [
+        "REQ-CREDIT-019",
+        "REQ-OPS-004",
+        "REQ-TOKEN-001",
+        "REQ-TOKEN-007",
+        "REQ-TOKEN-008",
+        "REQ-TOKEN-009"
+      ]
+    },
+    {
+      "file": "web3/src/NAVOracle.sol",
+      "refs": [
+        "REQ-CREDIT-006",
+        "REQ-ORACLE-001",
+        "REQ-ORACLE-007",
+        "REQ-ORACLE-008",
+        "REQ-ORACLE-009",
+        "REQ-ORACLE-011",
+        "REQ-ORACLE-012"
+      ]
+    },
+    {
+      "file": "web3/src/demo/DemoOnboarding.sol",
+      "refs": [
+        "REQ-DEMO-002",
+        "REQ-DEMO-003",
+        "REQ-DEMO-004"
+      ]
+    }
+  ],
+  "suppress": []
+}
