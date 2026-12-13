@@ -12,3 +12,4 @@
 | [ADR-008](ADR-008.md) | Alta exprés autoservicio solo en testnet | Aceptada [INFERRED] |
 | [ADR-009](ADR-009.md) | Roles separados en el código, concentrados en una clave en la demo | Aceptada [INFERRED] |
 | [ADR-010](ADR-010.md) | Cambios de parámetros con fecha efectiva y timelock | Aceptada |
+| [ADR-011](ADR-011.md) | Fuente de verdad de los parámetros mostrados en la web | **Propuesta** |
