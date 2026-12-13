@@ -119,7 +119,7 @@ And /arquitectura muestra el SVG nuevo
 
 ## TASK-DEF-006: Tarjeta «Oráculo NAV» compacta
 
-- [ ] **Status:** Pending
+- [x] **Status:** Completed (2026-12-13) · next build + HTML de / verificado (sustituye el criterio visual de TASK-DEF-003)
 - **Origen:** IF-DEF-003 → `changes/CHANGE-REPORT-2026-12-13-002.md` §7.3 (decisión del usuario: sin cambio de requisito)
 - **Refs:** REQ-ORACLE-006, TASK-DEF-003
 - **Prioridad:** Low (visible en la presentación)

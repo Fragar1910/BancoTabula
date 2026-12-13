@@ -13,8 +13,8 @@ const PARAMS = [
   { k: "Custodia", v: pct(PILOT.custodyFeeBps), h: "anual sobre el colateral" },
   {
     k: "Oráculo NAV",
-    v: `${PILOT.navHeartbeatHours} h (piloto) · ${PILOT.navHeartbeatDaysDemo} días (demo Amoy) · ${pct(PILOT.navMaxDeviationBps)}`,
-    h: "caducidad y cortacircuitos",
+    v: `${PILOT.navHeartbeatHours} h · ${pct(PILOT.navMaxDeviationBps)}`,
+    h: `${PILOT.navHeartbeatDaysDemo} días en la demo de Amoy · caducidad y cortacircuitos`,
   },
 ];
 
