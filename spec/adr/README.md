@@ -11,3 +11,4 @@
 | [ADR-007](ADR-007.md) | Polygon PoS (Amoy) + Next.js en Vercel + wagmi/viem/RainbowKit | Aceptada [INFERRED] |
 | [ADR-008](ADR-008.md) | Alta exprés autoservicio solo en testnet | Aceptada [INFERRED] |
 | [ADR-009](ADR-009.md) | Roles separados en el código, concentrados en una clave en la demo | Aceptada [INFERRED] |
+| [ADR-010](ADR-010.md) | Cambios de parámetros con fecha efectiva y timelock | Aceptada |
