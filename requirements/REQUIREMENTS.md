@@ -313,8 +313,9 @@ Then los parámetros nuevos rigen desde ese instante
 - **Source:** SPEC.md:L101 · **Priority:** Medium
 
 ### REQ-WEB-005: Billeteras y redes [IMPORTED]
-> THE web SHALL connect wallets through RainbowKit and SHALL support Polygon Amoy (80002) and Anvil (31337).
+> THE web SHALL connect wallets through RainbowKit, SHALL support Ethereum Sepolia (11155111), Polygon Amoy (80002) and Anvil (31337), and SHALL operate on-chain on the network recorded in `deployed-addresses.json`, using working public RPC endpoints by default.
 - **Source:** SPEC.md:L98, L102 · **Priority:** High
+- **[CHG-2026-12-13-003]** CR-017 (MODIFY, adaptativo): + Sepolia; RPC por defecto de Amoy sustituido (el anterior ya no resuelve) (ADR-013).
 
 ### REQ-WEB-006: Publicación [IMPORTED]
 > THE web SHALL be publicly deployed on Vercel (root directory `web`) for the presentation on 15/12/2026.
