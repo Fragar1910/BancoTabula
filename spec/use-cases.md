@@ -20,7 +20,7 @@
 - **Requisitos:** REQ-CREDIT-001, REQ-FEE-003 · **Origen:** flujo-credito.mmd paso 2
 
 ## UC-003 Aportar colateral
-- **Actor:** Tesorería de empresa
+- **Actor:** Prestatario (tesorería de empresa)
 - **Precondición:** la empresa está verificada, tiene línea y tiene saldo BTMF.
 - **Flujo principal:** 1. `approve(pool)` en BTMF. 2. `depositCollateral(10 M)`. 3. El pool comprueba `isVerified`. 4. `transferFrom(empresa → pool)`, y el token comprueba la whitelist.
 - **Alternativos:** A1. No verificada → se rechaza. A2. Pool en pausa → `EnforcedPause` (REQ-OPS-003, resuelve G-02).
@@ -28,7 +28,7 @@
 - **Requisitos:** REQ-CREDIT-002, REQ-TOKEN-001, REQ-CREDIT-010 · **Origen:** flujo-credito.mmd pasos 3-7
 
 ## UC-004 Disponer préstamo
-- **Actor:** Tesorería de empresa
+- **Actor:** Prestatario (tesorería de empresa)
 - **Precondición:** la posición está colateralizada y el NAV está vigente.
 - **Flujo principal:** 1. `borrow(2 M)`. 2. `getNAV()`. 3. Comprobación de `debt + feesOwed ≤ 80 %` del valor y `debt ≤ línea`. 4. Transferencia de EUR del pool a la empresa.
 - **Alternativos:** A1. NAV caducado o suspendido → revierte (INV-003). A2. Se supera el LTV → revierte. A3. Se supera la línea → revierte. A4. Pool en pausa → revierte (INV-006). A5. Liquidez insuficiente → `InsufficientLiquidity` (REQ-CREDIT-012, resuelve G-06).
@@ -41,14 +41,14 @@
 - **Requisitos:** REQ-FEE-001, REQ-FEE-002 · **Origen:** flujo-credito.mmd (nota) · SPEC.md:L67-68
 
 ## UC-006 Devolver
-- **Actor:** Tesorería de empresa o cualquier tercero que pague por ella (REQ-CREDIT-013, resuelve G-09)
-- **Flujo principal:** 1. `repay(máx.)`. 2. Las comisiones van a treasury. 3. La deuda vuelve al pool.
+- **Actor:** Prestatario o cualquier tercero que pague por él (REQ-CREDIT-013, resuelve G-09)
+- **Flujo principal:** 1. `repay(máx.)`. 2. Las comisiones van a la cuenta de comisiones (`treasury`). 3. La deuda vuelve al pool.
 - **Alternativos:** A1. Pool en pausa → se acepta igualmente (INV-006).
 - **Postcondición:** con devolución total la posición vuelve a `Colateralizada`.
 - **Requisitos:** REQ-CREDIT-007, REQ-FEE-004, REQ-OPS-001 · **Origen:** flujo-credito.mmd rama «Lunes»
 
 ## UC-007 Retirar colateral
-- **Actor:** Tesorería de empresa
+- **Actor:** Prestatario (tesorería de empresa)
 - **Flujo principal:** 1. `withdrawCollateral(10 M)`. 2. El pool devuelve las participaciones BTMF.
 - **Alternativos:** A1. Con obligaciones > 0 y NAV caducado o suspendido → revierte (`OracleSuspended` / `StaleNAV`); sin obligaciones, la retirada procede sin consultar el oráculo (INV-003, AUDIT CON-001). A2. Pool en pausa → revierte. A3. La retirada dejaría el LTV > 80 % → `LTVExceeded` (REQ-CREDIT-011, resuelve G-01). A4. Cliente sin KYC vigente → `NotVerified`: el colateral queda bloqueado (REQ-CREDIT-019, IR-02). Salida: renovar el KYC, o bien el rescate de UC-016 si no hay obligaciones.
 - **Postcondición:** la posición está en estado `ConLinea`.

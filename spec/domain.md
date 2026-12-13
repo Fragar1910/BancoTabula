@@ -134,8 +134,8 @@ Comprobación: `test_LiquidationAfterNAVDrop` (−8 %): HF_pre = 0,9775 ≥ h\* 
 | `GUARDIAN_ROLE` | NAVOracle, Pool | Riesgos, guardia 24/7 (DORA) |
 | `CREDIT_ROLE` | Pool | Admisión de riesgos |
 | `RISK_ROLE` | Pool | Comité de riesgos |
-| `LENDER_ROLE` | Pool | Tesorería (liquidez) |
-| `LIQUIDATOR_ROLE` | Pool | Tesorería (ejecución de la prenda) |
+| `LENDER_ROLE` | Pool | Tesorería del banco (liquidez) |
+| `LIQUIDATOR_ROLE` | Pool | Tesorería del banco (ejecución de la prenda) |
 
 En producción las claves viven en custodia MPC/HSM (REQ-NFR-SEC-004) y los cambios de parámetros pasan por un timelock (REQ-NFR-SEC-005).
 

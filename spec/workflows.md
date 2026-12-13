@@ -9,9 +9,9 @@
 |---|---|---|---|---|
 | 1 | Banco → IdentityRegistry | `registerIdentity(empresa)` tras el KYB | UC-001 | REQ-KYC-001 |
 | 2 | Banco → Pool | `setCreditLine(empresa, 5 M€)` con comisión de apertura del 0,20 % | UC-002 | REQ-CREDIT-001, REQ-FEE-003 |
-| 3-4 | Tesorería → Web → BTMF | aportar 10 M BTMF y `approve(pool)` | UC-003 | — |
+| 3-4 | Prestatario → Web → BTMF | aportar 10 M BTMF y `approve(pool)` | UC-003 | — |
 | 5-7 | Web → Pool → IR / BTMF | `depositCollateral(10 M)` → `isVerified` → `transferFrom` con whitelist | UC-003 | REQ-CREDIT-002, REQ-TOKEN-001 |
-| 8-9 | Tesorería → Web → Pool | `borrow(2 M)` | UC-004 | REQ-CREDIT-004, REQ-CREDIT-005 |
+| 8-9 | Prestatario → Web → Pool | `borrow(2 M)` | UC-004 | REQ-CREDIT-004, REQ-CREDIT-005 |
 | 10 | Pool → Oráculo | `getNAV()`, que revierte si está caducado o suspendido | UC-004 | REQ-CREDIT-006 |
 | 11 | Pool | comprobación de `debt + fees ≤ 80 %` y `≤ línea` | UC-004 | INV-002 |
 | 12 | Pool → EUR | `transfer(pool → empresa, 2 M)` | UC-004 | — |
@@ -19,8 +19,8 @@
 | **alt A** | Oráculo → Banco | `CircuitBreakerTripped` (salto > 0,5 %) | UC-009 | REQ-ORACLE-003 |
 | | Banco → Oráculo | `resume()` tras la revisión | UC-010 | REQ-ORACLE-005 |
 | | Banco → Pool | `liquidate(empresa)`: paga el 50 % y recibe BTMF + 2 % | UC-008 | REQ-LIQ-003, REQ-LIQ-004 |
-| **alt B** (lunes) | Tesorería → Pool | `repay(máx.)`: comisiones a tesorería, deuda al pool | UC-006 | REQ-CREDIT-007 |
-| | Tesorería → Pool | `withdrawCollateral(10 M)` | UC-007 | REQ-CREDIT-008 |
+| **alt B** (lunes) | Prestatario → Pool | `repay(máx.)`: comisiones a la cuenta `treasury`, deuda al pool | UC-006 | REQ-CREDIT-007 |
+| | Prestatario → Pool | `withdrawCollateral(10 M)` | UC-007 | REQ-CREDIT-008 |
 
 ## WF-002 Ciclo de vida de la posición (máquina de estados)
 
