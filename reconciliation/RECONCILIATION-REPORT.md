@@ -200,7 +200,7 @@ Ninguna. Los requisitos sin código son: los 7 REQ-RM (roadmap, `planned`), REQ-
 
 | File | Changes |
 |---|---|
-| `requirements/REQUIREMENTS.md` | 41 filas de §13 → `RECONCILED` (36 automáticas + 5 por decisión: FEE-005, OPS-003, OPS-004, OPS-005, LIQ-008); REQ-ORACLE-010 → `DEFECT`; 7 REQ importados reformulados (FEE-001, LIQ-005, OPS-001, ORACLE-005, ORACLE-006, WEB-002, NFR-SEC-001, NFR-CMP-002) y 5 con nota (FEE-003, DEMO-002, OPS-002, WEB-006, ORACLE-005); +1 REQ-NFR-SEC-007 |
+| `requirements/REQUIREMENTS.md` | 41 filas de §13 → `RECONCILED` (36 automáticas + 5 por decisión: FEE-005, OPS-003, OPS-004, OPS-005, LIQ-008); REQ-ORACLE-010 → `DEFECT`; 8 REQ importados reformulados (FEE-001, LIQ-005, OPS-001, ORACLE-005, ORACLE-006, WEB-002, NFR-SEC-001, NFR-CMP-002) y 4 con nota (FEE-003, DEMO-002, OPS-002, WEB-006); +1 REQ-NFR-SEC-007 |
 
 ### Specification Changes
 
