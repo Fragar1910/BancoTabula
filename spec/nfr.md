@@ -5,18 +5,19 @@
 
 | ID | Atributo | Estímulo → respuesta esperada | Verificación | Estado |
 |---|---|---|---|---|
-| REQ-NFR-SEC-001 | Seguridad (contratos) | Llamada reentrante a una función del pool → revierte | Revisión de código: `nonReentrant` en las funciones que mueven fondos | active |
+| REQ-NFR-SEC-001 | Seguridad (contratos) | Llamada reentrante a una función del pool que transfiere tokens → revierte *(RECONCILED DIV-010)* | Revisión de código: `nonReentrant` en las funciones que mueven fondos | active |
 | REQ-NFR-SEC-002 | Seguridad (pruebas) | `forge test` → 28 tests en verde, fuzz de INV-002 con ≥ 256 ejecuciones | `forge test -vv` (2026-12-13: 28/28 pasan con Foundry 1.3.5) | active |
 | REQ-NFR-SEC-003 | Seguridad (auditoría) | Antes del piloto → informe de auditoría externa sin hallazgos críticos abiertos | Informe del auditor | planned |
 | REQ-NFR-SEC-004 | Custodia de claves | Firma de una operación con rol → mediante MPC/HSM, nunca con una clave en claro | Procedimiento operativo del banco | planned |
 | REQ-NFR-SEC-005 | Gobierno de cambios | `setRiskParams` / `setFeeParams` → retardo de timelock antes de surtir efecto | Despliegue con `TimelockController` | planned |
 | REQ-NFR-CMP-001 | Cumplimiento (PBC/FT) | Dirección no verificada intenta recibir BTMF o usar el pool → rechazo | Tests de INV-001 | active |
-| REQ-NFR-CMP-002 | Resiliencia operativa (DORA) | Incidente → el guardián pausa el token y el pool; la devolución sigue disponible | Tests de INV-006; matriz de roles | active |
+| REQ-NFR-CMP-002 | Resiliencia operativa (DORA) | Incidente → el guardián pausa el pool y el agente pausa el token; devolver y liquidar siguen disponibles *(RECONCILED DIV-006)* | Tests de INV-006; matriz de roles | active |
 | REQ-NFR-CMP-003 | Modelo de red | Red pública (Polygon) con acceso restringido por whitelist, sin consorcio | Arquitectura | active |
 | REQ-NFR-LIQ-001 | Riesgo de liquidez | Caída del NAV el fin de semana → el banco liquida el 50 % con bonus del 2 % y la posición vuelve a estar sana | Tests de INV-004 | active |
 | REQ-NFR-AVL-001 | Disponibilidad | Petición de crédito un viernes a las 19:00 → préstamo recibido en minutos | Demo on-chain (WF-001) | active |
-| REQ-NFR-OBS-001 | Observabilidad | Mutación de estado → evento on-chain (excepto `suspend` y `setEnabled`) | Revisión de `spec/contracts.md` | active [INFERRED] |
-| REQ-NFR-SEC-006 | Seguridad (contratos) | Movimiento de tokens en el pool → SafeERC20; error con parámetros | Revisión de código | active [INFERRED] |
+| REQ-NFR-SEC-007 | Segregación de funciones | Despliegue del piloto → cada rol en su cuenta custodiada; el deployer sin roles | Script de reparto y `hasRole` por rol | planned *(CR-002)* |
+| REQ-NFR-OBS-001 | Observabilidad | Mutación de estado → evento on-chain (excepto `suspend` y `setEnabled`) | Revisión de `spec/contracts.md` | active [RECONCILED] |
+| REQ-NFR-SEC-006 | Seguridad (contratos) | Movimiento de tokens en el pool → SafeERC20; error con parámetros | Revisión de código | active [RECONCILED] |
 | REQ-NFR-DEP-001 | Desplegabilidad | Clon limpio → seguir §9 deja la web en Vercel con las direcciones de Amoy | Ejecución de los 6 pasos de SPEC.md §9 | active |
 
 ## Controles de riesgo (SPEC.md §8)

@@ -2,7 +2,8 @@
 
 > Generated: 2026-12-13
 > Project: Banco Tabula · Crédito 24/7 con fondo monetario tokenizado
-> Mode: **`--dry-run`**: solo detección y clasificación. **No se ha modificado ningún artefacto SDD ni `pipeline-state.json`.**
+> Mode: **default** (aplicado el 2026-12-13). Las fases 1-5 reutilizan la clasificación del `--dry-run` del mismo día (commit `cf21930`); el código no ha cambiado desde `cdc113c`.
+> Decisiones del usuario: **resoluciones automáticas aceptadas** y **todas las recomendaciones aceptadas en bloque**.
 > Baseline: commit `72d6397` · Spec: `requirements/REQUIREMENTS.md`, `spec/**`, y como fuente secundaria `specs/SPEC.md` y `specs/diagramas/*.mmd` · Code: `web3/src`, `web3/script`, `web/src` · Tests: `forge test` 28/28 pasan (2026-12-13)
 > Clasificación: algoritmo y pesos de señales de `divergence-classification.md`. Todo el código procede de un único commit reciente (`cdc113c`, < 30 días), así que la señal de historial git no discrimina.
 
@@ -13,10 +14,10 @@
 | Metric | Value |
 |--------|-------|
 | Total divergences found | **51** |
-| Auto-resolvable (si se aplica) | 38 (36 NEW_FUNCTIONALITY + 2 REFACTORING) |
-| Requieren decisión | 13 (5 BEHAVIORAL_CHANGE + 5 BUG_OR_DEFECT + 3 AMBIGUOUS) |
-| Deferred | 0 (dry-run: no se pide ninguna decisión) |
-| Defects flagged | 5 |
+| Auto-resolved | 38 (36 NEW_FUNCTIONALITY + 2 REFACTORING) |
+| User-decided | 13 (A: 6 · B: 4 · C: 2 · D: 1) |
+| Deferred | 1 (DIV-013) |
+| Defects flagged | 4 tareas de defecto (TASK-DEF-001…004) + 1 de documentación (TASK-DEF-005) + 2 peticiones de cambio (CR-001, CR-002) |
 
 ### By Type
 
@@ -29,7 +30,7 @@
 | BUG_OR_DEFECT | 5 | Recomendación: 3 × corregir código (B) y 2 × ambos (C) |
 | AMBIGUOUS | 3 | 2 × reformular el requisito y 1 × diferir (despliegue) |
 
-### Health Impact (proyectado si se aplicaran las recomendaciones)
+### Health Impact
 
 | Metric | Before | After | Delta |
 |--------|--------|-------|-------|
@@ -175,19 +176,43 @@ Ninguna. Los requisitos sin código son: los 7 REQ-RM (roadmap, `planned`), REQ-
 |---|---|---|---|---|
 | DIV-013 | Despliegue en Amoy y Vercel | AMBIGUOUS | Sin tokens de testnet; el usuario lo pospone a propósito | Tras `forge script … --rpc-url amoy` y el import en Vercel |
 
-## 5. Artifacts Modified
+## 5. Artifacts Modified (aplicado)
 
-**Ninguno (dry-run).** Si se aplicaran las recomendaciones:
+### Decisiones aplicadas
 
-| File | Cambios previstos |
+| DIV | Tipo | Decisión | Acción realizada |
+|---|---|---|---|
+| 001 | AMBIGUOUS | A | REQ-FEE-001 reformulado (simple por periodo y capitalización por interacción) |
+| 002 | BUG_OR_DEFECT | C | REQ-LIQ-005 e INV-004 acotados; **CR-001** abierta |
+| 003 | BEHAVIORAL_CHANGE | A | REQ-OPS-001 e INV-006 incluyen `depositCollateral` y `liquidate` |
+| 004 | BUG_OR_DEFECT | B | REQ-ORACLE-005 precisa que no reinicia la caducidad; REQ-ORACLE-010 marcado **DEFECT**; **TASK-DEF-001** |
+| 005 | BEHAVIORAL_CHANGE | C | Nota en REQ-OPS-002; nuevo **REQ-NFR-SEC-007** (planned); **CR-002** abierta |
+| 006 | BEHAVIORAL_CHANGE | A | REQ-NFR-CMP-002: el guardián pausa el pool y el agente pausa el token |
+| 007 | BUG_OR_DEFECT | B | Nota en REQ-FEE-003; **TASK-DEF-002** |
+| 008 | BUG_OR_DEFECT | B | REQ-ORACLE-006 ampliado («la web muestra el valor por entorno»); **TASK-DEF-003** |
+| 009 | BEHAVIORAL_CHANGE | A | REQ-WEB-002 reformulado (guardas simplificadas, ×1 000) |
+| 010 | AMBIGUOUS | A | REQ-NFR-SEC-001: «functions that transfer tokens» |
+| 011 | BUG_OR_DEFECT | B | Nota en REQ-DEMO-002; **TASK-DEF-004** (High) |
+| 012 | BEHAVIORAL_CHANGE | A | **TASK-DEF-005** (regenerar el diagrama) |
+| 013 | AMBIGUOUS | D | Nota en REQ-WEB-006; diferido |
+
+### Requirements Changes
+
+| File | Changes |
 |---|---|
-| `requirements/REQUIREMENTS.md` | 36 REQ `[INFERRED]`/`[IMPLICIT-RULE]` → `[RECONCILED]`; reformular REQ-FEE-001, REQ-OPS-001, REQ-NFR-CMP-002, REQ-WEB-002 y REQ-NFR-SEC-001; nuevo requisito de reparto de roles para el piloto |
-| `spec/domain.md` | INV-004 e INV-006 reformulados; alias tMMF/BTMF |
-| `spec/workflows.md` | sin cambios (WF-002 ya refleja el código) |
-| `task/` | 4 tareas de defecto: DIV-004, DIV-007, DIV-008 y DIV-011 (DIV-002 vía `req-change`) |
-| Fuera de SDD (documentación fuente) | `specs/diagramas/estados-posicion.*`, `web3/README.md:21` |
+| `requirements/REQUIREMENTS.md` | 41 filas de §13 → `RECONCILED` (36 automáticas + 5 por decisión: FEE-005, OPS-003, OPS-004, OPS-005, LIQ-008); REQ-ORACLE-010 → `DEFECT`; 7 REQ importados reformulados (FEE-001, LIQ-005, OPS-001, ORACLE-005, ORACLE-006, WEB-002, NFR-SEC-001, NFR-CMP-002) y 5 con nota (FEE-003, DEMO-002, OPS-002, WEB-006, ORACLE-005); +1 REQ-NFR-SEC-007 |
 
-## 6. Pipeline Cascade Impact (si se aplica)
+### Specification Changes
+
+| File | Changes |
+|---|---|
+| `spec/domain.md` | INV-004 e INV-006 reformulados; alias tMMF en ENT-002 (REF-01) |
+| `spec/nfr.md` | SEC-001 y CMP-002 reformulados; +SEC-007; `[INFERRED]` → `[RECONCILED]` |
+| `task/TASK-DEFECTS.md` | **nuevo**: 5 tareas de defecto, 1 de documentación (REF-02) y 2 CR |
+
+**Código: sin cambios** (`web3/src`, `web3/test`, `web/src` intactos).
+
+## 6. Pipeline Cascade Impact (aplicado)
 
 | Stage | Efecto |
 |---|---|
@@ -198,6 +223,6 @@ Ninguna. Los requisitos sin código son: los 7 REQ-RM (roadmap, `planned`), REQ-
 
 ## 7. Next Steps
 
-1. Decidir las 13 divergencias de §3 (o aceptar las recomendaciones en bloque): `/sdd:reconcile` sin `--dry-run`.
+1. ✅ Decisiones aplicadas (ver §5).
 2. `/sdd:spec-auditor` sobre los artefactos reconciliados.
 3. Cambios de código derivados (DIV-004, DIV-011 y, si se decide, DIV-002, DIV-007, DIV-008 y F-01): `/sdd:req-change`, y después `/sdd:task-implementer`.

@@ -2,19 +2,19 @@
   "sddVersion": "2.4.1",
   "hooksVersion": 2,
   "currentStage": "spec-auditor",
-  "lastUpdated": "2026-12-13T12:45:39Z",
+  "lastUpdated": "2026-12-13T13:07:40Z",
   "stages": {
     "requirements-engineer": {
       "status": "done",
-      "outputHash": "ca2b8d765aa968e7",
-      "lastRun": "2026-12-13T12:45:39Z",
+      "outputHash": "eb3bd90b9ee28ce6",
+      "lastRun": "2026-12-13T13:07:40Z",
       "staleReason": null,
       "source": "import + reverse-engineer"
     },
     "specifications-engineer": {
       "status": "done",
-      "outputHash": "e95aed0dcd1ffcf2",
-      "lastRun": "2026-12-13T12:45:39Z",
+      "outputHash": "065011cd1fa6977f",
+      "lastRun": "2026-12-13T13:07:40Z",
       "staleReason": null,
       "source": "import + reverse-engineer",
       "note": "completo: contracts.md y adr/ generados (G-12 cerrado)"
@@ -26,24 +26,24 @@
       "staleReason": null
     },
     "test-planner": {
-      "status": "done",
+      "status": "stale",
       "outputHash": "3b81198df5748495",
       "lastRun": "2026-12-13T12:45:39Z",
-      "staleReason": null,
+      "staleReason": "reconcile 2026-12-13: specs actualizadas (DIV-002/004/011 requieren escenarios)",
       "source": "reverse-engineer"
     },
     "plan-architect": {
-      "status": "done",
+      "status": "stale",
       "outputHash": "49ec7c444cbd8a73",
       "lastRun": "2026-12-13T12:45:39Z",
-      "staleReason": null,
+      "staleReason": "reconcile 2026-12-13: CR-001/CR-002 y defectos nuevos",
       "source": "reverse-engineer"
     },
     "task-generator": {
-      "status": "done",
-      "outputHash": "e2b606c7b81c273d",
+      "status": "stale",
+      "outputHash": "ee0be227717d75dc",
       "lastRun": "2026-12-13T12:45:39Z",
-      "staleReason": null,
+      "staleReason": "reconcile 2026-12-13: TASK-DEFECTS.md añadido a mano por reconcile",
       "source": "reverse-engineer (retroactivo)"
     },
     "task-implementer": {
@@ -70,5 +70,16 @@
     "findings": "findings/FINDINGS-REPORT.md",
     "inferredRequirements": 40,
     "findingsCount": 28
+  },
+  "reconcile": {
+    "date": "2026-12-13T13:07:40Z",
+    "mode": "default",
+    "divergences": 51,
+    "autoResolved": 38,
+    "userDecided": 13,
+    "deferred": 1,
+    "defectTasks": 5,
+    "changeRequests": 2,
+    "report": "reconciliation/RECONCILIATION-REPORT.md"
   }
 }

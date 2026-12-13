@@ -16,7 +16,7 @@
 
 Regla derivada: `isVerified(a)` es verdadero si la identidad está registrada y `now < expiry` (REQ-KYC-002).
 
-### ENT-002 FundShare (`MMFShareToken`, BTMF)
+### ENT-002 FundShare (`MMFShareToken`, BTMF; alias «tMMF» en la NatSpec, REF-01)
 ERC-20 restringido al estilo ERC-3643, que representa participaciones del fondo EUTBL (REQ-RM-005).
 Estado adicional: `frozen[address]` y `paused`. Operaciones del agente: `mint`, `burn`, `freeze`, `forcedTransfer`, `pause`. Consulta: `canTransfer`.
 Origen: SPEC.md:L57.
@@ -86,9 +86,9 @@ Liquidez en EUR (EURd en Amoy, EURe en mainnet) que aporta `LENDER_ROLE`, la dir
 | INV-001 | Nadie sin KYC vigente puede recibir BTMF, abrir línea, aportar ni disponer. | REQ-KYC-002, REQ-TOKEN-001, REQ-CREDIT-001, REQ-CREDIT-002 | L75 |
 | INV-002 | Tras cualquier `borrow`, `debt + feesOwed ≤ 80 %` del valor del colateral (fuzz, 256 ejecuciones). | REQ-CREDIT-004 | L76 |
 | INV-003 | No se presta ni se retira colateral con el NAV caducado o el oráculo suspendido. | REQ-CREDIT-006, REQ-ORACLE-002, REQ-ORACLE-004 | L77 |
-| INV-004 | Una posición sana (HF ≥ 1) no se puede liquidar; tras liquidar el 50 % vuelve a estar sana. ⚠ La segunda parte **no está garantizada por el código** (IR-13): solo se cumple con caídas moderadas. | REQ-LIQ-002, REQ-LIQ-005 | L78 |
+| INV-004 | Una posición sana (HF ≥ 1) no se puede liquidar. Tras liquidar el 50 % **con una caída moderada del NAV**, vuelve a estar sana; con caídas profundas se requieren liquidaciones sucesivas y puede quedar deuda incobrable. *(RECONCILED DIV-002 · CR-001)* | REQ-LIQ-002, REQ-LIQ-005, REQ-LIQ-007 | L78 |
 | INV-005 | El ejemplo del Word (colateral 10 M€, línea 5 M€, uso medio 2 M€, un año) produce exactamente 45 000 € de ingreso para el banco. | REQ-FEE-001…004 | L79 |
-| INV-006 | La pausa bloquea préstamos y retiradas, pero no devoluciones. (Código: también bloquea aportaciones; no bloquea liquidaciones.) | REQ-OPS-001, REQ-OPS-003, REQ-LIQ-008 | L80 |
+| INV-006 | La pausa del pool bloquea aportaciones, préstamos y retiradas de colateral, pero no devoluciones ni liquidaciones. *(RECONCILED DIV-003)* | REQ-OPS-001, REQ-OPS-003, REQ-LIQ-008 | L80 |
 
 ## 4. Roles (SPEC.md:L82-94)
 
