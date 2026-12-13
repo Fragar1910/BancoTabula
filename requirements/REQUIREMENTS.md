@@ -339,7 +339,7 @@ Los escenarios de calidad y los criterios de verificación están en `spec/nfr.m
 | ID | Requisito (EARS) | Marca | Ref. código | Prio. |
 |---|---|---|---|---|
 | REQ-KYC-004 | IF `expiresAt ≤ now` or `account = 0x0` THEN `registerIdentity` SHALL revert (`InvalidExpiry` / `ZeroAddress`). | RECONCILED (INFERRED) | `IdentityRegistry.sol:30-31` | Medium |
-| REQ-KYC-005 | THE deployment SHALL register the pool, the admin and the treasury as infrastructure identities (investorType 9) valid for 365 days. ⚠ IR-03 | RECONCILED (IMPLICIT-RULE) | `Deploy.s.sol:74-77` | High |
+| REQ-KYC-005 | THE deployment SHALL register the pool, the admin and the treasury as infrastructure identities (investorType 9) without expiry (`expiresAt = 2^64 − 1`). *(CHG-2026-12-13-001 CR-008, AUDIT SIL-002; antes: 365 días)* ⚠ El código actual usa 365 días → CR-005 | CHANGED (antes RECONCILED) | `Deploy.s.sol:74-77` | High |
 | REQ-KYC-006 | THE IdentityRegistry SHALL store country and investorType without any contract enforcing rules on them. | RECONCILED (IMPLICIT-RULE) | `IdentityRegistry.sol:32` | Low |
 
 ### Token
