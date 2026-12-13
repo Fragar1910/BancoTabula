@@ -29,7 +29,7 @@ And getNAV() revierte con StaleNAV hasta que se publique un NAV nuevo
 
 ## TASK-DEF-002: Texto de la comisión de apertura («sobre el aumento del límite»)
 
-- [ ] **Status:** Pending
+- [x] **Status:** Completed (2026-12-13) · next build + HTML de / verificado; forge test 31/31
 - **Origen:** DIV-007 (BUG_OR_DEFECT, B) · F-15
 - **Refs:** REQ-FEE-003
 - **Prioridad:** Medium (visible en la presentación)

@@ -17,7 +17,7 @@ import {INAVOracle} from "./interfaces/INAVOracle.sol";
 ///         Solo direcciones con KYC (IdentityRegistry) pueden operar. Banco Tabula aporta la liquidez,
 ///         concede la línea de crédito, liquida en último recurso y cobra:
 ///           - diferencial: tipo al cliente = coste de fondos (referenceRateBps) + margen (spreadBps)
-///           - comisión de apertura sobre el límite de la línea (originationFeeBps)
+///           - comisión de apertura sobre el aumento del límite de la línea (originationFeeBps)
 ///           - comisión de custodia anual sobre el valor del colateral (custodyFeeBps)
 /// @dev Migración a Solidity de gridforge-lending (Anchor). Interés simple prorrateado por segundo.
 ///      Las comisiones se acumulan en `feesOwed` y se cobran antes que la deuda; van a `treasury`.
