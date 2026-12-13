@@ -59,7 +59,7 @@
 - **Precondición:** HF < 1 (deuda > 85 % del valor).
 - **Flujo principal:** 1. `liquidate(empresa, importe ≤ 50 %)`. 2. El banco paga en EUR. 3. Recibe `pagado × 1,02 / NAV` en BTMF.
 - **Alternativos:** A1. HF ≥ 1 → revierte. A2. Sin rol → revierte. A3. El colateral se agota → se emite `BadDebt` y la deuda restante sigue en la posición (REQ-LIQ-007, resuelve G-07). A4. Oráculo suspendido o caducado → revierte; antes hay que reanudar (REQ-LIQ-006).
-- **Postcondición:** HF ≥ 1 (INV-004).
+- **Postcondición:** si el HF previo es ≥ h\* = 0,9335, entonces HF ≥ 1 (INV-004); si no, la posición sigue Liquidable (liquidaciones sucesivas) o termina Incobrable (A3). *(AUDIT CON-003)*
 - **Requisitos:** REQ-LIQ-001…005 · **Origen:** flujo-credito.mmd rama `alt`
 
 ## UC-009 Publicar NAV diario

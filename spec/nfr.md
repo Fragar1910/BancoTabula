@@ -13,7 +13,7 @@
 | REQ-NFR-CMP-001 | Cumplimiento (PBC/FT) | Dirección no verificada intenta recibir BTMF o usar el pool → rechazo | Tests de INV-001 | active |
 | REQ-NFR-CMP-002 | Resiliencia operativa (DORA) | Incidente → el guardián pausa el pool y el agente pausa el token; devolver y liquidar siguen disponibles *(RECONCILED DIV-006)* | Tests de INV-006; matriz de roles | active |
 | REQ-NFR-CMP-003 | Modelo de red | Red pública (Polygon) con acceso restringido por whitelist, sin consorcio | Arquitectura | active |
-| REQ-NFR-LIQ-001 | Riesgo de liquidez | Caída del NAV el fin de semana → el banco liquida el 50 % con bonus del 2 % y la posición vuelve a estar sana | Tests de INV-004 | active |
+| REQ-NFR-LIQ-001 | Riesgo de liquidez | Caída del NAV el fin de semana → el banco liquida el 50 % con bonus del 2 %; la posición vuelve a estar sana si el HF previo es ≥ 0,9335 (caída ≤ 12,1 % desde LTV 80 %); si no, se liquida en llamadas sucesivas *(AUDIT CON-003)* | Tests de INV-004 (TG-05) | active |
 | REQ-NFR-AVL-001 | Disponibilidad | Petición de crédito un viernes a las 19:00 → préstamo recibido en minutos | Demo on-chain (WF-001) | active |
 | REQ-NFR-SEC-007 | Segregación de funciones | Despliegue del piloto → cada rol en su cuenta custodiada; el deployer sin roles | Script de reparto y `hasRole` por rol | planned *(CR-002)* |
 | REQ-NFR-OBS-001 | Observabilidad | Mutación de estado → evento on-chain (excepto `suspend` y `setEnabled`) | Revisión de `spec/contracts.md` | active [RECONCILED] |
