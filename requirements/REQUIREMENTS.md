@@ -125,8 +125,17 @@
 - **Source:** SPEC.md:L66 · **Priority:** Critical
 
 ### REQ-CREDIT-006: NAV válido para operar [IMPORTED]
-> IF the NAV is stale or the oracle is suspended THEN THE pool SHALL reject `borrow` and `withdrawCollateral`.
+> IF the NAV is stale or the oracle is suspended THEN THE pool SHALL reject `borrow`, and SHALL reject `withdrawCollateral` WHILE the position has obligations > 0; a withdrawal with zero obligations SHALL NOT depend on the oracle.
 - **Source:** SPEC.md:L77 · **Priority:** Critical
+- **[CHG-2026-12-13-001]** CR-006 (MODIFY, AUDIT CON-001): antes rechazaba toda retirada con NAV inválido. Traza: INV-003, UC-007 A1, WF-003.
+```gherkin
+Given el oráculo suspendido y una posición sin obligaciones
+When el prestatario llama a withdrawCollateral(x)
+Then la retirada tiene éxito
+Given el oráculo suspendido y obligaciones > 0
+When el prestatario llama a withdrawCollateral(x)
+Then revierte con OracleSuspended
+```
 
 ### REQ-CREDIT-007: Orden de aplicación de la devolución [IMPORTED]
 > WHEN `repay` is called THE pool SHALL apply the payment first to feesOwed (transferred to `treasury`) and then to debt (returned to the pool).
