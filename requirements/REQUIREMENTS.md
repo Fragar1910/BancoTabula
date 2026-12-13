@@ -342,7 +342,7 @@ Los escenarios de calidad y los criterios de verificación están en `spec/nfr.m
 | REQ-NFR-CMP-003 | THE system SHALL operate on a public network with restricted access controlled by the bank (no consortium). | SPEC.md:L19 | High | active |
 | REQ-NFR-LIQ-001 | THE bank SHALL act as liquidator of last resort, with LTV 80/85 and close factor 50 % absorbing weekend NAV moves. | SPEC.md:L119 | High | active |
 | REQ-NFR-AVL-001 | THE credit flow SHALL be available 24/7 and complete within minutes. | SPEC.md:L8-10 | High | active |
-| REQ-NFR-DEP-001 | THE deployment SHALL be reproducible following §9 (env, tests, deploy script, ABI export, Vercel, NAV refresh). | SPEC.md:L123-130 | Medium | active |
+| REQ-NFR-DEP-001 | THE deployment SHALL be reproducible following §9 (env, tests, deploy script, ABI export, Vercel, NAV refresh) on the demo testnet selected in ADR-013. *(CR-019)* | SPEC.md:L123-130 | Medium | active |
 
 ---
 

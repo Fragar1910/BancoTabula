@@ -27,7 +27,7 @@
 | Cortacircuitos | Suspensión automática por salto > `maxDeviationBps` | `suspended`, `CircuitBreakerTripped` | — |
 | Guardián | Guardia 24/7 de Riesgos (DORA) | `GUARDIAN_ROLE` | — |
 | Agente | Agente KYC y de transferencias (ERC-3643) | `AGENT_ROLE` | — |
-| EURd / EURe | Stablecoin euro de prueba (Amoy) / real (mainnet) | `loanToken` | — |
+| EURd / EURe | Stablecoin euro de prueba (testnet de la demo) / real (mainnet) | `loanToken` | — |
 
 ## 1. Entidades
 
