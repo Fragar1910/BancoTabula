@@ -1,6 +1,6 @@
 # Requisitos · Banco Tabula — Crédito 24/7 con fondo monetario tokenizado
 
-> Generado por `sdd:import` el 2026-12-13 desde `specs/SPEC.md` v0.1 (05/12/2026) y `specs/diagramas/*.mmd`.
+> **Versión 1.1.0** · Generado por `sdd:import` el 2026-12-13 desde `specs/SPEC.md` v0.1 (05/12/2026) y `specs/diagramas/*.mmd`; ampliado por `reverse-engineer`, `reconcile` y `req-change` (CHG-2026-12-13-001).
 > Idioma: español; las sentencias EARS están en inglés (formato estándar).
 > Todos los requisitos llevan `[IMPORTED]` y su línea de origen (`SPEC.md:Lnn`).
 > Prioridad: **Critical**, **High**, **Medium** o **Low**. El roadmap tiene estado **planned** (Won't en esta versión).
@@ -481,23 +481,27 @@ Los escenarios de calidad y los criterios de verificación están en `spec/nfr.m
 | REQ-WEB-003/004 | `OnchainDemo.tsx:28-43,86-144` |
 | REQ-WEB-005 | `lib/wagmi.ts` |
 | REQ-WEB-006 | `vercel.json` (pendiente de desplegar) |
+| REQ-RISK-006, REQ-RISK-007 | **sin código**: planned, CR-003 |
+| REQ-CREDIT-020 | **sin código**: planned, CR-004 |
 
 ---
 
 ## Resumen
 
-| Grupo | Importados | Inferidos | Total | Critical | High | Medium | Low |
-|---|---|---|---|---|---|---|---|
-| KYC | 3 | 3 | 6 | 2 | 2 | 1 | 1 |
-| TOKEN | 6 | 3 | 9 | 1 | 5 | 1 | 2 |
-| ORACLE | 6 | 6 | 12 | 4 | 2 | 5 | 1 |
-| CREDIT | 10 | 9 | 19 | 8 | 5 | 3 | 3 |
-| FEE | 4 | 3 | 7 | 1 | 3 | 3 | 0 |
-| LIQ | 5 | 4 | 9 | 2 | 5 | 2 | 0 |
-| RISK | 4 | 1 | 5 | 2 | 2 | 1 | 0 |
-| OPS | 2 | 3 | 5 | 1 | 3 | 1 | 0 |
-| DEMO | 2 | 3 | 5 | 0 | 0 | 3 | 2 |
-| WEB | 6 | 5 | 11 | 0 | 5 | 5 | 1 |
-| **Funcionales** | **48** | **40** | **88** | **21** | **32** | **25** | **10** |
-| NFR | 11 | 3 | 14 | 4 | 7 | 2 | 1 |
-| Roadmap (planned) | 7 | 0 | 7 | — | — | — | — |
+> Versión **1.1.0** (2026-12-13, CHG-2026-12-13-001). Los 3 requisitos añadidos están en estado *planned* (pendientes de código: CR-003, CR-004).
+
+| Grupo | Importados | Inferidos | Añadidos (CHG) | Total | Critical | High | Medium | Low |
+|---|---|---|---|---|---|---|---|---|
+| KYC | 3 | 3 | 0 | 6 | 2 | 2 | 1 | 1 |
+| TOKEN | 6 | 3 | 0 | 9 | 1 | 5 | 1 | 2 |
+| ORACLE | 6 | 6 | 0 | 12 | 4 | 2 | 5 | 1 |
+| CREDIT | 10 | 9 | 1 | 20 | 8 | 6 | 3 | 3 |
+| FEE | 4 | 3 | 0 | 7 | 1 | 3 | 3 | 0 |
+| LIQ | 5 | 4 | 0 | 9 | 2 | 5 | 2 | 0 |
+| RISK | 4 | 1 | 2 | 7 | 2 | 4 | 1 | 0 |
+| OPS | 2 | 3 | 0 | 5 | 1 | 3 | 1 | 0 |
+| DEMO | 2 | 3 | 0 | 5 | 0 | 0 | 3 | 2 |
+| WEB | 6 | 5 | 0 | 11 | 0 | 5 | 5 | 1 |
+| **Funcionales** | **48** | **40** | **3** | **91** | **21** | **35** | **25** | **10** |
+| NFR | 11 | 3 | 0 | 14 | 4 | 7 | 2 | 1 |
+| Roadmap (planned) | 7 | 0 | 0 | 7 | — | — | — | — |
