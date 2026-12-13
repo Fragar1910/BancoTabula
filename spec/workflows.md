@@ -51,6 +51,7 @@
 | Bloqueada | obligaciones = 0 ∧ rescate (UC-016) | SinKYC | (propuesto) REQ-CREDIT-020 · AUDIT SIL-001 |
 | Liquidable | `liquidate` con caída profunda (HF sigue < 1) | Liquidable | IR-13 |
 | Liquidable | `liquidate` que agota el colateral | Incobrable (`BadDebt`) | REQ-LIQ-007 · IR-14 |
+| Incobrable | **pendiente**: write-off, devengo y reclamación fuera de cadena (AUDIT SIL-003, deferred) | — | — |
 
 Los nombres de estado siguen la lista canónica de `spec/domain.md` ENT-005. `EnRiesgo` (en la tabla principal, heredada del diagrama) **no es un estado canónico**: es el indicador de UI LTV usado > 80 % con HF ≥ 1. *(AUDIT SEM-002)*
 
