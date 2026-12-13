@@ -284,8 +284,9 @@ Then los parámetros nuevos rigen desde ese instante
 - **[CHG-2026-12-13-001]** CR-010 (MODIFY, AUDIT AMB-004): antes decía «per day». Alineado con REQ-DEMO-005 y `contracts.md` §5.
 
 ### REQ-DEMO-002: Alta exprés del visitante [IMPORTED]
-> WHEN a visitor requests express onboarding THE DemoOnboarding contract SHALL prepare the visitor's address so it can run the credit flow, and SHALL be deployed only on testnets.
+> WHEN a visitor requests express onboarding THE DemoOnboarding contract SHALL prepare the visitor's address so it can run the credit flow, and SHALL be deployed only on the demo testnets: Polygon Amoy (80002), Ethereum Sepolia (11155111) and Anvil (31337).
 - **Source:** SPEC.md:L31, L61 · **Priority:** Medium
+- **[CHG-2026-12-13-003]** CR-016 (MODIFY, adaptativo): se añade Sepolia a las redes permitidas (ADR-013).
 - **Note:** SPEC.md no detalla qué concede el alta (identidad, línea, BTMF).
 - **Resuelto (reverse-engineer, G-05):** ver REQ-DEMO-003 y `DemoOnboarding.sol:22-72`.
 - **[RECONCILED 2026-12-13] DIV-011 (B, la spec gana):** ni `Deploy.s.sol` ni el contrato comprueban `block.chainid`. Defecto **TASK-DEF-004** (prioridad High).
