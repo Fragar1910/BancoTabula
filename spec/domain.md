@@ -70,7 +70,20 @@ Límite de crédito por prestatario, que fija `CREDIT_ROLE`. Su aumento devenga 
 | feesOwed | EUR | Comisiones de apertura y custodia pendientes | SPEC.md:L68 |
 | lastAccrual | uint64 | Marca del último devengo `[INFERRED]` | `CollateralLendingPool.sol:64` |
 
-Derivados: `collateralValue = collateral × nav`, `maxBorrow = collateralValue × ltvBps`, `obligations = debt + feesOwed`, `healthFactor = collateralValue × liquidationThresholdBps / obligations`. Estados: ver WF-002 en `spec/workflows.md`.
+Derivados: `collateralValue = collateral × nav`, `maxBorrow = collateralValue × ltvBps`, `obligations = debt + feesOwed`, `healthFactor = collateralValue × liquidationThresholdBps / obligations`. Estados canónicos *(AUDIT SEM-002)*: es la única lista válida; WF-002 y los diagramas deben usar estos nombres.
+
+| Estado | Condición formal |
+|---|---|
+| SinKYC | `!isVerified` ∧ `collateral = 0` ∧ obligaciones = 0 |
+| Bloqueada | `!isVerified` ∧ (`collateral > 0` ∨ obligaciones > 0) |
+| Verificada | `isVerified` ∧ `creditLimit = 0` ∧ `collateral = 0` ∧ obligaciones = 0 |
+| ConLinea | `isVerified` ∧ `creditLimit > 0` ∧ `collateral = 0` ∧ `debt = 0` (puede haber `feesOwed` de apertura: HF = 0, REQ-FEE-007) |
+| Colateralizada | `isVerified` ∧ `collateral > 0` ∧ `debt = 0` ∧ HF ≥ 1 |
+| Endeudada | `isVerified` ∧ `debt > 0` ∧ HF ≥ 1 |
+| Liquidable | `collateral > 0` ∧ HF < 1 (independiente del KYC: puede coexistir con Bloqueada) |
+| Incobrable | `collateral = 0` ∧ `debt > 0` (tras una liquidación que agota el colateral) |
+
+«EnRiesgo» **no** es un estado: es un indicador de la UI (LTV usado > 80 % con HF ≥ 1).
 
 ### ENT-006 RiskParams
 | Campo | Piloto | Límite | Origen |
