@@ -14,3 +14,4 @@
 | [ADR-010](ADR-010.md) | Cambios de parámetros con fecha efectiva y timelock | Aceptada |
 | [ADR-011](ADR-011.md) | Fuente de verdad de los parámetros mostrados en la web | **Propuesta** |
 | [ADR-012](ADR-012.md) | La pausa del token la opera el agente de transferencias | Aceptada |
+| [ADR-013](ADR-013.md) | Red de la demo pública: Ethereum Sepolia (Polygon Amoy como alternativa) | Aceptada |
