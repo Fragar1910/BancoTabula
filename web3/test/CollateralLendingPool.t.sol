@@ -3,6 +3,7 @@ pragma solidity ^0.8.28;
 
 import {BaseTest} from "./Base.t.sol";
 import {CollateralLendingPool} from "../src/CollateralLendingPool.sol";
+import {DemoOnboarding} from "../src/demo/DemoOnboarding.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 
 contract CollateralLendingPoolTest is BaseTest {
@@ -226,5 +227,18 @@ contract CollateralLendingPoolTest is BaseTest {
         vm.prank(visitor);
         vm.expectRevert();
         onboarding.onboard();
+    }
+
+    /// @notice REQ-DEMO-002 · TASK-DEF-004: DemoOnboarding nunca se despliega fuera de testnet.
+    function test_RevertWhen_DemoOnboardingOnMainnet() public {
+        vm.chainId(137); // Polygon PoS mainnet
+        vm.expectRevert(abi.encodeWithSelector(DemoOnboarding.UnsupportedChain.selector, 137));
+        new DemoOnboarding(registry, fund, eur, pool, bank);
+    }
+
+    function test_DemoOnboardingDeploysOnAmoy() public {
+        vm.chainId(80002); // Polygon Amoy
+        DemoOnboarding d = new DemoOnboarding(registry, fund, eur, pool, bank);
+        assertTrue(d.enabled());
     }
 }

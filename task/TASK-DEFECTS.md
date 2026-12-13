@@ -66,7 +66,7 @@ And el valor sale de PILOT (sin literales fijados en el JSX)
 
 ## TASK-DEF-004: Impedir el despliegue de `DemoOnboarding` fuera de testnet
 
-- [ ] **Status:** Pending
+- [x] **Status:** Completed (2026-12-13) · forge test 30/30
 - **Origen:** DIV-011 (BUG_OR_DEFECT, B) · ADR-008
 - **Refs:** REQ-DEMO-002, REQ-DEMO-003
 - **Prioridad:** **High** (seguridad: cualquiera podría autoasignarse KYC y línea en mainnet)

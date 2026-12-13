@@ -40,6 +40,7 @@ contract DemoOnboarding {
     error DemoDisabled();
     error AlreadyOnboarded();
     error NotAdmin();
+    error UnsupportedChain(uint256 chainId);
 
     constructor(
         IdentityRegistry registry_,
@@ -48,6 +49,8 @@ contract DemoOnboarding {
         CollateralLendingPool pool_,
         address admin_
     ) {
+        // REQ-DEMO-002 · ADR-008: solo testnet (Polygon Amoy 80002, Anvil 31337)
+        if (block.chainid != 80002 && block.chainid != 31337) revert UnsupportedChain(block.chainid);
         registry = registry_;
         fundToken = fundToken_;
         eur = eur_;
