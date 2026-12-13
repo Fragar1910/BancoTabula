@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* Banco Tabula · identidad visual del deck oficial (diciembre 2026)
+   Línea degradada: cian → azul → violeta → magenta → rosa coral */
+:root {
+  --navy: #191b3d; /* texto principal y bloques oscuros del deck */
+  --navy-mid: #23265a;
+  --ink: #191b3d;
+  --ink-soft: #3f4263;
+  --muted: #74778e;
+  --line: #e4e5ef;
+  --surface: #ffffff;
+  --soft: #f7f7fb;
+  --soft-2: #efeff8;
+  --lavender: #f1ecfd; /* tarjetas con borde violeta del deck */
+
+  --cyan: #3dd6fd;
+  --blue: #557bff;
+  --violet: #a34df0;
+  --purple: #9252e8;
+  --magenta: #d94ec5;
+  --rose: #f58aa5;
+
+  --brand: #9252e8;
+  --brand-strong: #7a3fd0;
+  --gold: #d94ec5; /* acento secundario (antes dorado) */
+
+  --grad: linear-gradient(90deg, #3dd6fd 0%, #557bff 28%, #a34df0 58%, #d94ec5 80%, #f58aa5 100%);
+  --grad-btn: linear-gradient(90deg, #557bff 0%, #a34df0 60%, #d94ec5 100%);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains);
+}
+
+html { color-scheme: light; }
+body {
+  background: var(--soft);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* Línea degradada bajo los títulos, como en las diapositivas */
+.tabula-line { height: 4px; width: 96px; border-radius: 9999px; background: var(--grad); }
+.tabula-line-wide { height: 3px; width: 100%; border-radius: 9999px; background: var(--grad); }
+.tabula-grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tabula-hero {
+  background: #120f4a url("/brand/hero-tabula.jpg") center right / cover no-repeat;
+}
+.tabula-dark { background: linear-gradient(135deg, #191b3d 0%, #23265a 60%, #2b1f63 100%); color: #fff; }
+
+input[type="range"] { accent-color: var(--purple); }

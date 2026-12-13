@@ -1,0 +1,14 @@
+stateDiagram-v2
+  [*] --> SinKYC
+  SinKYC --> Verificada: registerIdentity
+  Verificada --> ConLinea: setCreditLine
+  ConLinea --> Colateralizada: depositCollateral
+  Colateralizada --> Endeudada: borrow (≤ LTV 80 %)
+  Endeudada --> Endeudada: devengo interés + custodia
+  Endeudada --> EnRiesgo: NAV baja · deuda > 80 %
+  EnRiesgo --> Liquidable: deuda > 85 % (HF < 1)
+  Liquidable --> Endeudada: liquidate (50 % + bonus 2 %)
+  Endeudada --> Colateralizada: repay total
+  EnRiesgo --> Endeudada: repay parcial / más colateral
+  Colateralizada --> ConLinea: withdrawCollateral
+  Verificada --> SinKYC: removeIdentity / KYC caducado

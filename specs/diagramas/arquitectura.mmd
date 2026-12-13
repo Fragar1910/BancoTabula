@@ -1,0 +1,40 @@
+flowchart LR
+  CLI(["Tesorería de empresa<br/>billetera"]) --> UI
+  subgraph OFF["Capa de confianza de Banco Tabula (fuera de cadena, permisionada)"]
+    KYC["Onboarding KYC/KYB<br/>clientes profesionales"]
+    KYT["KYT y sanciones<br/>(2 proveedores)"]
+    RISK["Riesgos y crédito<br/>LTV, líneas, guardia 24/7"]
+    CUST["Custodia MPC/HSM<br/>claves de roles"]
+  end
+
+  GEST["Spiko (socio, gestora)<br/>fondo monetario EUTBL<br/>ya emitido en Polygon"]
+
+  subgraph WEB["Web (Next.js en Vercel)"]
+    UI["Landing + Demo<br/>wagmi · viem · RainbowKit"]
+    SIM["Simulación en navegador<br/>(mismas fórmulas)"]
+  end
+
+  subgraph CHAIN["Polygon PoS · demo en Amoy (80002)"]
+    IR["IdentityRegistry<br/>whitelist KYC"]
+    TOK["MMFShareToken BTMF<br/>(EUTBL en el piloto)<br/>ERC-20 restringido (ERC-3643)"]
+    ORA["NAVOracle<br/>heartbeat 24 h · cortacircuitos 0,5 %"]
+    POOL["CollateralLendingPool<br/>LTV 80 % · umbral 85 %<br/>2,0 % + 1,5 % · apertura 0,20 % · custodia 0,05 %"]
+    EUR["Stablecoin EUR<br/>EURe (Monerium) · EURd en Amoy"]
+    DEMO["DemoOnboarding<br/>(solo testnet)"]
+  end
+
+  UI -- "firma tx" --> POOL
+  UI --> DEMO
+  KYC -- "registerIdentity" --> IR
+  KYT -. "aprobar / bloquear" .-> IR
+  GEST -- "mint / burn tras suscripción y reembolso" --> TOK
+  GEST -- "publica NAV diario" --> ORA
+  RISK -- "setCreditLine · setRiskParams · liquidate · pause" --> POOL
+  CUST -. "custodia claves admin/agente" .-> RISK
+  TOK -- "isVerified" --> IR
+  POOL -- "isVerified" --> IR
+  POOL -- "getNAV" --> ORA
+  CLI -- "colateral BTMF" --> POOL
+  POOL -- "préstamo EUR" --> CLI
+  EUR <--> POOL
+  DEMO --> IR & TOK & POOL

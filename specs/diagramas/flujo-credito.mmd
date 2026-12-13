@@ -1,0 +1,33 @@
+sequenceDiagram
+  autonumber
+  actor T as Tesorería (empresa)
+  participant W as Web + billetera
+  participant IR as IdentityRegistry
+  participant P as CollateralLendingPool
+  participant O as NAVOracle
+  participant F as Token BTMF
+  participant E as EURe / EURd
+  participant B as Banco Tabula (riesgos)
+
+  B->>IR: registerIdentity(empresa) tras KYB
+  B->>P: setCreditLine(empresa, 5 M€) → comisión apertura 0,20 %
+  Note over T,B: Viernes 19:00 · T2 cerrado
+  T->>W: Aportar 10 M BTMF
+  W->>F: approve(pool)
+  W->>P: depositCollateral(10 M)
+  P->>IR: isVerified(empresa)
+  P->>F: transferFrom(empresa → pool) (token comprueba whitelist)
+  T->>W: Disponer 2 M€
+  W->>P: borrow(2 M)
+  P->>O: getNAV() (revierte si caducado o suspendido)
+  P->>P: deuda + comisiones ≤ 80 % del valor y ≤ línea
+  P->>E: transfer(pool → empresa, 2 M)
+  Note over P,O: Interés 3,5 % y custodia 0,05 % se devengan por segundo
+  alt NAV cae y factor de salud < 1 (deuda > 85 % del valor)
+    O-->>B: CircuitBreakerTripped (salto > 0,5 %)
+    B->>O: resume() tras revisar
+    B->>P: liquidate(empresa) → paga 50 %, recibe BTMF + 2 %
+  else Lunes: la empresa devuelve
+    T->>P: repay(máx.) → comisiones a tesorería, deuda al pool
+    T->>P: withdrawCollateral(10 M)
+  end
