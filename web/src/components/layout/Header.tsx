@@ -34,6 +34,13 @@ export function Header() {
               {path === n.href && <span className="mt-1 block h-[2px] rounded-full bg-[image:var(--grad)]" />}
             </Link>
           ))}
+          {/* Dashboard SDD: HTML estático en public/sdd (no es una ruta de Next) */}
+          <a
+            href="/sdd/index.html"
+            className="rounded-md px-3 py-2 text-sm font-medium text-[var(--ink-soft)] hover:bg-[var(--soft-2)]"
+          >
+            Dashboard
+          </a>
         </nav>
         <ConnectButton chainStatus="icon" showBalance={false} accountStatus={{ smallScreen: "avatar", largeScreen: "address" }} />
       </div>
