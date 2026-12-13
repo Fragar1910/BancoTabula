@@ -3,6 +3,32 @@
 > Generado por `sdd:import` el 2026-12-13 desde `specs/SPEC.md` v0.1 y `specs/diagramas/*.mmd`. [IMPORTED]
 > Completado por `reverse-engineer` (2026-12-13) con los campos del código (marcados `[INFERRED]`). Las firmas, eventos y errores están en `spec/contracts.md`.
 
+## 0. Glosario *(AUDIT INC-001)*
+
+| Término canónico | Definición | Símbolo en el código | No usar |
+|---|---|---|---|
+| Prestatario | Tesorería de una empresa cliente que aporta colateral y dispone de crédito | `borrower`, `msg.sender` en el pool | «tesorería» sin calificar, «cliente» en specs técnicas |
+| Tesorería del banco | Unidad de Banco Tabula que aporta liquidez y ejecuta liquidaciones | `LENDER_ROLE`, `LIQUIDATOR_ROLE` | «tesorería» sin calificar |
+| Cuenta de comisiones | Dirección que recibe las comisiones de apertura y custodia | `treasury` | «tesorería» |
+| Participación (BTMF) | Unidad del token del fondo monetario; EUTBL en el piloto | `MMFShareToken` (alias «tMMF» en la NatSpec) | «share» en specs en español |
+| Colateral | Participaciones depositadas en el pool como prenda | `position.collateral` | — («prenda» solo en sentido jurídico) |
+| Valor del colateral | Colateral × NAV | `collateralValue` | — |
+| Deuda | Principal más interés capitalizado | `position.debt` | «préstamo» para el saldo |
+| Comisiones pendientes | Apertura y custodia no pagadas | `position.feesOwed` | «fees» |
+| Obligaciones | Deuda + comisiones pendientes | `debt + feesOwed` | «deuda total» |
+| Línea de crédito | Límite máximo de deuda concedido | `position.creditLimit` | «límite» sin calificar |
+| LTV | Obligaciones / valor del colateral; máximo para disponer: `ltvBps` | `ltvBps` | — |
+| Umbral de liquidación | Fracción del valor que cubre las obligaciones antes de ser liquidable | `liquidationThresholdBps` | — |
+| Factor de salud (HF) | Valor × umbral / obligaciones; liquidable si < 1 | `healthFactor` (1e18 = 1,0) | — |
+| Close factor | Fracción máxima de las obligaciones pagada por liquidación | `closeFactorBps` | — |
+| Bonus de liquidación | Prima en colateral para el liquidador | `liquidationBonusBps` | — |
+| NAV válido | NAV no caducado y oráculo no suspendido | `getNAV()` sin revertir | — |
+| Heartbeat | Antigüedad máxima del NAV | `heartbeat` | — |
+| Cortacircuitos | Suspensión automática por salto > `maxDeviationBps` | `suspended`, `CircuitBreakerTripped` | — |
+| Guardián | Guardia 24/7 de Riesgos (DORA) | `GUARDIAN_ROLE` | — |
+| Agente | Agente KYC y de transferencias (ERC-3643) | `AGENT_ROLE` | — |
+| EURd / EURe | Stablecoin euro de prueba (Amoy) / real (mainnet) | `loanToken` | — |
+
 ## 1. Entidades
 
 ### ENT-001 Identity (`IdentityRegistry`)
