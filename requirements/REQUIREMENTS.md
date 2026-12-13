@@ -198,9 +198,18 @@ Then revierte con OracleSuspended
 - **Source:** SPEC.md:L40, L70 · **Priority:** High
 
 ### REQ-LIQ-005: Posición sana tras liquidar [IMPORTED]
-> WHEN 50 % of a liquidatable position's obligations is repaid via `liquidate` AND the NAV drop since the position was last within LTV is moderate THE position SHALL become healthy (HF ≥ 1); otherwise THE bank SHALL be able to liquidate again in successive calls.
+> WHEN `liquidate` is executed on a position whose health factor before liquidation is ≥ h* = (1 − closeFactor) + liquidationThreshold × closeFactor × (1 + liquidationBonus) (= 0,9335 with the pilot parameters) THE position SHALL become healthy (HF ≥ 1); IF the health factor before liquidation is < h* THEN THE bank SHALL be able to liquidate again in successive calls.
 - **Source:** SPEC.md:L78 · estados-posicion.mmd (`Liquidable → Endeudada`) · **Priority:** High
 - **[RECONCILED 2026-12-13] DIV-002 (C, ambos):** el código no garantiza HF ≥ 1 con caídas profundas (IR-13). Se acota el requisito y se abre la petición de cambio **CR-001** (close factor del 100 % por debajo de un HF crítico), a tramitar con `/sdd:req-change`.
+- **[CHG-2026-12-13-001]** CR-007 (MODIFY, AUDIT AMB-001): «moderate» se sustituye por la condición HF_pre ≥ h\* (derivación en `spec/domain.md`, INV-004).
+```gherkin
+Given una posición al 80 % de LTV y una caída del NAV del 8 % (HF 0,9775)
+When el banco llama a liquidate(prestatario, max)
+Then HF ≥ 1
+Given una posición al 80 % de LTV y una caída del NAV del 20 % (HF 0,85)
+When el banco llama a liquidate(prestatario, max)
+Then HF < 1 y la posición sigue siendo liquidable
+```
 
 ---
 
