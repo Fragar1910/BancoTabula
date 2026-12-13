@@ -50,7 +50,7 @@
 ## UC-007 Retirar colateral
 - **Actor:** Tesorería de empresa
 - **Flujo principal:** 1. `withdrawCollateral(10 M)`. 2. El pool devuelve las participaciones BTMF.
-- **Alternativos:** A1. Con obligaciones > 0 y NAV caducado o suspendido → revierte (`OracleSuspended` / `StaleNAV`); sin obligaciones, la retirada procede sin consultar el oráculo (INV-003, AUDIT CON-001). A2. Pool en pausa → revierte. A3. La retirada dejaría el LTV > 80 % → `LTVExceeded` (REQ-CREDIT-011, resuelve G-01). A4. Cliente sin KYC vigente → `NotVerified`: el colateral queda bloqueado (REQ-CREDIT-019, IR-02).
+- **Alternativos:** A1. Con obligaciones > 0 y NAV caducado o suspendido → revierte (`OracleSuspended` / `StaleNAV`); sin obligaciones, la retirada procede sin consultar el oráculo (INV-003, AUDIT CON-001). A2. Pool en pausa → revierte. A3. La retirada dejaría el LTV > 80 % → `LTVExceeded` (REQ-CREDIT-011, resuelve G-01). A4. Cliente sin KYC vigente → `NotVerified`: el colateral queda bloqueado (REQ-CREDIT-019, IR-02). Salida: renovar el KYC, o bien el rescate de UC-016 si no hay obligaciones.
 - **Postcondición:** la posición está en estado `ConLinea`.
 - **Requisitos:** REQ-CREDIT-006, REQ-CREDIT-008 · **Origen:** flujo-credito.mmd rama «Lunes»
 
@@ -96,3 +96,12 @@
 ## UC-015 Gestión operativa del banco [INFERRED]
 - **Actores:** `LENDER_ROLE` (aporta y retira liquidez), `RISK_ROLE` (cambia RiskParams y FeeParams), `DEFAULT_ADMIN_ROLE` (`setTreasury`, `setConfig` del oráculo, `setIdentityRegistry`), `GUARDIAN_ROLE` (`suspend` manual del oráculo).
 - **Requisitos:** REQ-CREDIT-009/015, REQ-RISK-001…005, REQ-ORACLE-007/008, REQ-TOKEN-009 · **Código:** ver `spec/contracts.md` §4.1
+
+## UC-016 Rescate del colateral de un prestatario sin KYC *(AUDIT SIL-001)*
+- **Actor:** rol autorizado del banco (operaciones de KYC, en coordinación con el agente de transferencias)
+- **Precondición:** `!isVerified(prestatario)` ∧ obligaciones = 0 ∧ `collateral > 0`; el agente ha designado una dirección de destino verificada (el propio prestatario tras regularizar su situación, o una cuenta de custodia del banco).
+- **Flujo principal:** 1. El rol autorizado solicita liberar el colateral de la posición. 2. Se comprueba que no hay obligaciones. 3. Las participaciones salen del pool hacia la dirección designada. 4. `position.collateral` y `totalCollateral` se reducen en la misma cantidad (INV-007).
+- **Alternativos:** A1. Obligaciones > 0 → se rechaza; solo caben `repay` (UC-006) o `liquidate` (UC-008). A2. Destino no verificado → se rechaza (INV-010). A3. Llamante sin rol → se rechaza.
+- **Postcondición:** posición sin colateral ni obligaciones (estado SinKYC).
+- **Nota:** `forcedTransfer` del token desde el pool **no** cumple la postcondición, porque descuadraría INV-007. El mecanismo está pendiente de **CR-004** (requisito propuesto REQ-CREDIT-020 vía `req-change`).
+- **Requisitos:** REQ-CREDIT-019 · (propuesto) REQ-CREDIT-020

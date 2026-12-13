@@ -47,6 +47,8 @@
 | ConLinea | solo comisión de apertura y sin colateral ⇒ HF = 0 | Liquidable (aparente) | REQ-FEE-007 · IR-01 |
 | Endeudada | `withdrawCollateral` parcial que mantiene el LTV ≤ 80 % | Endeudada | REQ-CREDIT-011 |
 | Cualquiera con posición | KYC caducado o `removeIdentity` | **Bloqueada**: solo `repay` y `liquidate` | REQ-CREDIT-019 · IR-02 |
+| Bloqueada | renovación del KYC (`registerIdentity`) | estado según ENT-005 | REQ-KYC-001 |
+| Bloqueada | obligaciones = 0 ∧ rescate (UC-016) | SinKYC | (propuesto) REQ-CREDIT-020 · AUDIT SIL-001 |
 | Liquidable | `liquidate` con caída profunda (HF sigue < 1) | Liquidable | IR-13 |
 | Liquidable | `liquidate` que agota el colateral | Deuda incobrable (`BadDebt`) | REQ-LIQ-007 · IR-14 |
 
