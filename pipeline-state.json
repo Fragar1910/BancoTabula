@@ -1,15 +1,64 @@
 {
   "sddVersion": "2.4.1",
   "hooksVersion": 2,
-  "currentStage": "requirements-engineer",
-  "lastUpdated": "2026-12-13T00:00:00Z",
+  "currentStage": "spec-auditor",
+  "lastUpdated": "2026-12-13T11:35:45Z",
   "stages": {
-    "requirements-engineer":    { "status": "pending", "outputHash": null, "lastRun": null, "staleReason": null },
-    "specifications-engineer":  { "status": "pending", "outputHash": null, "lastRun": null, "staleReason": null },
-    "spec-auditor":             { "status": "pending", "outputHash": null, "lastRun": null, "staleReason": null },
-    "test-planner":             { "status": "pending", "outputHash": null, "lastRun": null, "staleReason": null },
-    "plan-architect":           { "status": "pending", "outputHash": null, "lastRun": null, "staleReason": null },
-    "task-generator":           { "status": "pending", "outputHash": null, "lastRun": null, "staleReason": null },
-    "task-implementer":         { "status": "pending", "outputHash": null, "lastRun": null, "staleReason": null }
-  }
+    "requirements-engineer": {
+      "status": "done",
+      "outputHash": "0ac06d8b0df559d1",
+      "lastRun": "2026-12-13T11:35:45Z",
+      "staleReason": null,
+      "source": "import (specs/SPEC.md)"
+    },
+    "specifications-engineer": {
+      "status": "done",
+      "outputHash": "680ea68f90c3bf45",
+      "lastRun": "2026-12-13T11:35:45Z",
+      "staleReason": null,
+      "source": "import (specs/SPEC.md)",
+      "note": "parcial: falta spec/contracts.md (G-12), pendiente de reverse-engineer"
+    },
+    "spec-auditor": {
+      "status": "pending",
+      "outputHash": null,
+      "lastRun": null,
+      "staleReason": null
+    },
+    "test-planner": {
+      "status": "pending",
+      "outputHash": null,
+      "lastRun": null,
+      "staleReason": null
+    },
+    "plan-architect": {
+      "status": "pending",
+      "outputHash": null,
+      "lastRun": null,
+      "staleReason": null
+    },
+    "task-generator": {
+      "status": "pending",
+      "outputHash": null,
+      "lastRun": null,
+      "staleReason": null
+    },
+    "task-implementer": {
+      "status": "pending",
+      "outputHash": null,
+      "lastRun": null,
+      "staleReason": null
+    }
+  },
+  "imports": [
+    {
+      "date": "2026-12-13T11:35:45Z",
+      "sources": [
+        "specs/SPEC.md",
+        "specs/diagramas/*.mmd"
+      ],
+      "format": "markdown",
+      "report": "import/IMPORT-REPORT.md"
+    }
+  ]
 }

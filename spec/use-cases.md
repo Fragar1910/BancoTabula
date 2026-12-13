@@ -1,0 +1,89 @@
+# Casos de uso · Banco Tabula
+
+> Generado por `sdd:import` el 2026-12-13 desde `specs/SPEC.md` §5-6 y `specs/diagramas/flujo-credito.mmd`. [IMPORTED]
+> Los flujos alternativos marcados con *(pendiente)* no aparecen en SPEC.md y los completará `reverse-engineer`.
+
+## UC-001 Registrar identidad (KYC/KYB)
+- **Actor:** Onboarding KYC (`AGENT_ROLE`)
+- **Precondición:** el cliente ha superado el KYB fuera de cadena.
+- **Flujo principal:** 1. El agente llama a `registerIdentity(empresa, país, tipo, caducidad)`. 2. El registro guarda la identidad. 3. `isVerified(empresa)` pasa a ser verdadero.
+- **Alternativos:** A1. El llamante no tiene `AGENT_ROLE` → se rechaza *(pendiente)*. A2. Baja con `removeIdentity` → la empresa deja de estar verificada (REQ-KYC-003).
+- **Postcondición:** la empresa puede recibir BTMF y operar con el pool hasta la caducidad.
+- **Requisitos:** REQ-KYC-001, REQ-KYC-002, REQ-KYC-003 · **Origen:** flujo-credito.mmd paso 1
+
+## UC-002 Conceder línea de crédito
+- **Actor:** Admisión de riesgos (`CREDIT_ROLE`)
+- **Precondición:** la empresa está verificada.
+- **Flujo principal:** 1. `setCreditLine(empresa, 5 M€)`. 2. El pool registra el límite. 3. Si el límite aumenta, se devenga la comisión de apertura del 0,20 % sobre el aumento.
+- **Alternativos:** A1. Empresa no verificada → se rechaza (INV-001).
+- **Postcondición:** la posición está en estado `ConLinea`.
+- **Requisitos:** REQ-CREDIT-001, REQ-FEE-003 · **Origen:** flujo-credito.mmd paso 2
+
+## UC-003 Aportar colateral
+- **Actor:** Tesorería de empresa
+- **Precondición:** la empresa está verificada, tiene línea y tiene saldo BTMF.
+- **Flujo principal:** 1. `approve(pool)` en BTMF. 2. `depositCollateral(10 M)`. 3. El pool comprueba `isVerified`. 4. `transferFrom(empresa → pool)`, y el token comprueba la whitelist.
+- **Alternativos:** A1. No verificada → se rechaza. A2. Pool en pausa → *(pendiente: SPEC.md no lo define)*.
+- **Postcondición:** la posición está en estado `Colateralizada`.
+- **Requisitos:** REQ-CREDIT-002, REQ-TOKEN-001, REQ-CREDIT-010 · **Origen:** flujo-credito.mmd pasos 3-7
+
+## UC-004 Disponer préstamo
+- **Actor:** Tesorería de empresa
+- **Precondición:** la posición está colateralizada y el NAV está vigente.
+- **Flujo principal:** 1. `borrow(2 M)`. 2. `getNAV()`. 3. Comprobación de `debt + feesOwed ≤ 80 %` del valor y `debt ≤ línea`. 4. Transferencia de EUR del pool a la empresa.
+- **Alternativos:** A1. NAV caducado o suspendido → revierte (INV-003). A2. Se supera el LTV → revierte. A3. Se supera la línea → revierte. A4. Pool en pausa → revierte (INV-006). A5. Liquidez insuficiente → *(pendiente)*.
+- **Postcondición:** la posición está en estado `Endeudada` y se cumple INV-002.
+- **Requisitos:** REQ-CREDIT-003…006, REQ-OPS-001 · **Origen:** flujo-credito.mmd pasos 8-12
+
+## UC-005 Devengar intereses y custodia
+- **Actor:** sistema (por tiempo)
+- **Flujo principal:** con cada operación sobre la posición se devenga el interés del 3,5 % anual sobre la deuda y la custodia del 0,05 % anual sobre el valor del colateral.
+- **Requisitos:** REQ-FEE-001, REQ-FEE-002 · **Origen:** flujo-credito.mmd (nota) · SPEC.md:L67-68
+
+## UC-006 Devolver
+- **Actor:** Tesorería de empresa (o un tercero, *pendiente*)
+- **Flujo principal:** 1. `repay(máx.)`. 2. Las comisiones van a treasury. 3. La deuda vuelve al pool.
+- **Alternativos:** A1. Pool en pausa → se acepta igualmente (INV-006).
+- **Postcondición:** con devolución total la posición vuelve a `Colateralizada`.
+- **Requisitos:** REQ-CREDIT-007, REQ-FEE-004, REQ-OPS-001 · **Origen:** flujo-credito.mmd rama «Lunes»
+
+## UC-007 Retirar colateral
+- **Actor:** Tesorería de empresa
+- **Flujo principal:** 1. `withdrawCollateral(10 M)`. 2. El pool devuelve las participaciones BTMF.
+- **Alternativos:** A1. NAV caducado o suspendido → revierte. A2. Pool en pausa → revierte. A3. La retirada dejaría el LTV > 80 % → *(pendiente)*.
+- **Postcondición:** la posición está en estado `ConLinea`.
+- **Requisitos:** REQ-CREDIT-006, REQ-CREDIT-008 · **Origen:** flujo-credito.mmd rama «Lunes»
+
+## UC-008 Liquidar posición
+- **Actor:** Tesorería del banco (`LIQUIDATOR_ROLE`)
+- **Precondición:** HF < 1 (deuda > 85 % del valor).
+- **Flujo principal:** 1. `liquidate(empresa, importe ≤ 50 %)`. 2. El banco paga en EUR. 3. Recibe `pagado × 1,02 / NAV` en BTMF.
+- **Alternativos:** A1. HF ≥ 1 → revierte. A2. Sin rol → revierte. A3. Colateral insuficiente o deuda incobrable → *(pendiente)*.
+- **Postcondición:** HF ≥ 1 (INV-004).
+- **Requisitos:** REQ-LIQ-001…005 · **Origen:** flujo-credito.mmd rama `alt`
+
+## UC-009 Publicar NAV diario
+- **Actor:** Gestora (`PUBLISHER_ROLE`)
+- **Flujo principal:** 1. Publica el NAV con 18 decimales. 2. Si el salto es ≤ 0,5 %, se acepta y se renueva la caducidad.
+- **Alternativos:** A1. Salto > 0,5 % → el oráculo se suspende y emite `CircuitBreakerTripped`. A2. Sin rol → revierte.
+- **Requisitos:** REQ-ORACLE-001…003 · **Origen:** arquitectura.mmd · SPEC.md:L130 (`PublishNAV.s.sol`)
+
+## UC-010 Reanudar oráculo tras el cortacircuitos
+- **Actor:** Riesgos (`GUARDIAN_ROLE`)
+- **Flujo principal:** 1. Revisión humana del salto. 2. `resume()`. 3. `getNAV()` vuelve a responder.
+- **Requisitos:** REQ-ORACLE-004, REQ-ORACLE-005 · **Origen:** flujo-credito.mmd
+
+## UC-011 Pausa de emergencia
+- **Actor:** Riesgos (`GUARDIAN_ROLE`) en el pool; el agente en el token *(pendiente de confirmar qué rol pausa el token)*
+- **Flujo principal:** 1. `pause()`. 2. Quedan bloqueados `borrow` y `withdrawCollateral`, y las transferencias del token. 3. `repay` sigue disponible. 4. `unpause()`.
+- **Requisitos:** REQ-OPS-001, REQ-TOKEN-005, REQ-NFR-CMP-002
+
+## UC-012 Demo on-chain para visitantes
+- **Actor:** Visitante con billetera (Amoy o Anvil)
+- **Flujo principal:** 1. Conecta la billetera (RainbowKit). 2. Alta exprés (`DemoOnboarding`). 3. Grifo de EURd. 4. Aportar → disponer → devolver todo → retirar. 5. La web refresca `positionOf`, los saldos y el NAV cada 8 s.
+- **Requisitos:** REQ-DEMO-001, REQ-DEMO-002, REQ-WEB-003…005 · **Origen:** SPEC.md:L101
+
+## UC-013 Demo automática simulada
+- **Actor:** Presentador o visitante (sin billetera)
+- **Flujo principal:** 1. Abre `/demo`. 2. Pulsa «Demo automática». 3. El simulador reproduce el ciclo de crédito con las fórmulas del contrato.
+- **Requisitos:** REQ-WEB-001, REQ-WEB-002 · **Origen:** SPEC.md:L99-100

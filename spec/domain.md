@@ -1,0 +1,99 @@
+# Modelo de dominio · Banco Tabula
+
+> Generado por `sdd:import` el 2026-12-13 desde `specs/SPEC.md` v0.1 y `specs/diagramas/*.mmd`. [IMPORTED]
+> Solo se recogen los campos que nombra SPEC.md. Los campos internos (marcas de tiempo de devengo, eventos, errores) los completará `reverse-engineer`.
+
+## 1. Entidades
+
+### ENT-001 Identity (`IdentityRegistry`)
+| Campo | Tipo | Descripción | Origen |
+|---|---|---|---|
+| account | address | Dirección de la empresa o el visitante | SPEC.md:L56 |
+| country | código de país | País del cliente (KYC/KYB) | SPEC.md:L56 |
+| investorType | enum | Tipo de inversor (profesional, etc.) | SPEC.md:L56 |
+| expiry | timestamp | Caducidad del KYC | SPEC.md:L56 |
+
+Regla derivada: `isVerified(a)` es verdadero si la identidad está registrada y `now < expiry` (REQ-KYC-002).
+
+### ENT-002 FundShare (`MMFShareToken`, BTMF)
+ERC-20 restringido al estilo ERC-3643, que representa participaciones del fondo EUTBL (REQ-RM-005).
+Estado adicional: `frozen[address]` y `paused`. Operaciones del agente: `mint`, `burn`, `freeze`, `forcedTransfer`, `pause`. Consulta: `canTransfer`.
+Origen: SPEC.md:L57.
+
+### ENT-003 NAV (`NAVOracle`)
+| Campo | Tipo | Descripción | Origen |
+|---|---|---|---|
+| nav | uint, 18 decimales | Valor liquidativo por participación, en EUR | SPEC.md:L58 |
+| updatedAt | timestamp | Momento de la última publicación | SPEC.md:L46 (implícito) |
+| heartbeat | segundos | Caducidad: 24 h en el piloto, 7 días en Amoy | SPEC.md:L46 |
+| maxDeviationBps | bps | Salto máximo admitido: 50 bps | SPEC.md:L47 |
+| suspended | bool | Cortacircuitos activado | SPEC.md:L58 |
+
+### ENT-004 CreditLine
+Límite de crédito por prestatario, que fija `CREDIT_ROLE`. Su aumento devenga la comisión de apertura (REQ-FEE-003). Origen: SPEC.md:L44, L59.
+
+### ENT-005 Position (`CollateralLendingPool.positionOf`)
+| Campo | Tipo | Descripción | Origen |
+|---|---|---|---|
+| creditLimit | EUR | Línea concedida (ENT-004) | SPEC.md:L66 |
+| collateral | participaciones BTMF | Colateral en custodia del pool | SPEC.md:L65 |
+| debt | EUR | Principal más interés devengado | SPEC.md:L67 |
+| feesOwed | EUR | Comisiones de apertura y custodia pendientes | SPEC.md:L68 |
+
+Derivados: `collateralValue = collateral × nav`, `maxBorrow = collateralValue × ltvBps`, `obligations = debt + feesOwed`, `healthFactor = collateralValue × liquidationThresholdBps / obligations`. Estados: ver WF-002 en `spec/workflows.md`.
+
+### ENT-006 RiskParams
+| Campo | Piloto | Límite | Origen |
+|---|---|---|---|
+| ltvBps | 8 000 | < liquidationThresholdBps | SPEC.md:L38, L49 |
+| liquidationThresholdBps | 8 500 | < 10 000; × (1 + bonus) < 10 000 | SPEC.md:L39, L49 |
+| liquidationBonusBps | 200 | ver fila anterior | SPEC.md:L40 |
+| closeFactorBps | 5 000 | no indicado | SPEC.md:L41 |
+
+### ENT-007 FeeParams
+| Campo | Piloto | Límite | Origen |
+|---|---|---|---|
+| referenceRateBps (coste de fondos) | 200 | ≤ 2 000 | SPEC.md:L42, L49 |
+| spreadBps (margen) | 150 | ≤ 1 000 | SPEC.md:L43, L50 |
+| originationFeeBps | 20 | ≤ 200 | SPEC.md:L44, L50 |
+| custodyFeeBps | 5 | ≤ 100 | SPEC.md:L45, L50 |
+
+### ENT-008 Pool
+Liquidez en EUR (EURd en Amoy, EURe en mainnet) que aporta `LENDER_ROLE`, la dirección `treasury` que recibe las comisiones y el estado `paused`. Origen: SPEC.md:L59, L71, L91.
+
+## 2. Fórmulas (SPEC.md:L63-71)
+
+| ID | Fórmula |
+|---|---|
+| F-01 | `collateralValue = shares × NAV` |
+| F-02 | Disposición válida ⇔ `debt + feesOwed ≤ collateralValue × 80 %` ∧ `debt ≤ creditLimit` |
+| F-03 | `interest = debt × (2,0 % + 1,5 %) × Δt / year` → se suma a `debt` |
+| F-04 | `custody = collateralValue × 0,05 % × Δt / year` → se suma a `feesOwed` |
+| F-05 | `HF = collateralValue × 85 % / (debt + feesOwed)`; liquidable ⇔ HF < 1 |
+| F-06 | Liquidación: `paid ≤ 50 % × obligations`; `seizedShares = paid × 1,02 / NAV` |
+| F-07 | Devolución: primero `feesOwed` → treasury, después `debt` → pool |
+
+## 3. Invariantes (SPEC.md:L73-80)
+
+| ID | Invariante | Requisitos | Origen |
+|---|---|---|---|
+| INV-001 | Nadie sin KYC vigente puede recibir BTMF, abrir línea, aportar ni disponer. | REQ-KYC-002, REQ-TOKEN-001, REQ-CREDIT-001, REQ-CREDIT-002 | L75 |
+| INV-002 | Tras cualquier `borrow`, `debt + feesOwed ≤ 80 %` del valor del colateral (fuzz, 256 ejecuciones). | REQ-CREDIT-004 | L76 |
+| INV-003 | No se presta ni se retira colateral con el NAV caducado o el oráculo suspendido. | REQ-CREDIT-006, REQ-ORACLE-002, REQ-ORACLE-004 | L77 |
+| INV-004 | Una posición sana (HF ≥ 1) no se puede liquidar; tras liquidar el 50 % vuelve a estar sana. | REQ-LIQ-002, REQ-LIQ-005 | L78 |
+| INV-005 | El ejemplo del Word (colateral 10 M€, línea 5 M€, uso medio 2 M€, un año) produce exactamente 45 000 € de ingreso para el banco. | REQ-FEE-001…004 | L79 |
+| INV-006 | La pausa bloquea préstamos y retiradas, pero no devoluciones. | REQ-OPS-001 | L80 |
+
+## 4. Roles (SPEC.md:L82-94)
+
+| Rol | Contratos | Titular en Banco Tabula |
+|---|---|---|
+| `AGENT_ROLE` | IdentityRegistry, MMFShareToken | Onboarding KYC / agente de transferencias |
+| `PUBLISHER_ROLE` | NAVOracle | Spiko o el administrador del fondo |
+| `GUARDIAN_ROLE` | NAVOracle, Pool | Riesgos, guardia 24/7 (DORA) |
+| `CREDIT_ROLE` | Pool | Admisión de riesgos |
+| `RISK_ROLE` | Pool | Comité de riesgos |
+| `LENDER_ROLE` | Pool | Tesorería (liquidez) |
+| `LIQUIDATOR_ROLE` | Pool | Tesorería (ejecución de la prenda) |
+
+En producción las claves viven en custodia MPC/HSM (REQ-NFR-SEC-004) y los cambios de parámetros pasan por un timelock (REQ-NFR-SEC-005).
