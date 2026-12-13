@@ -36,14 +36,14 @@ Constructor: `(name, symbol, admin, registry)`. En el despliegue: «Banco Tabula
 
 | Función | Acceso | Efecto | Errores | Eventos | REQ |
 |---|---|---|---|---|---|
-| `updateNAV(uint256 newNav)` | `PUBLISHER_ROLE` | Guarda el NAV y `updatedAt = now`; si la desviación es mayor que `maxDeviationBps`, `suspended = true` | `ZeroNAV` | `NAVUpdated(nav, prev, ts, publisher)`, `CircuitBreakerTripped(newNav, prev, deviationBps)` | REQ-ORACLE-001/003/009 |
+| `updateNAV(uint256 newNav)` | `PUBLISHER_ROLE` | Guarda el NAV y `updatedAt = now`; si la desviación es mayor que `maxDeviationBps`, `suspended = true` | `ZeroNAV` | `NAVUpdated(nav, prev, ts, publisher)`, `CircuitBreakerTripped(newNav, prev, deviationBps)` | REQ-ORACLE-001/003/009/012 |
 | `resume()` | `GUARDIAN_ROLE` | `suspended = false`. **Especificado:** no altera `updatedAt` (REQ-ORACLE-005). ⚠ La implementación actual también pone `updatedAt = now`: defecto TASK-DEF-001 / REQ-ORACLE-010 | — | `OracleResumed(nav, guardian)` | REQ-ORACLE-005/010 |
 | `suspend()` | `GUARDIAN_ROLE` | `suspended = true` | — | **ninguno** | REQ-ORACLE-007 |
 | `setConfig(uint64 heartbeat, uint16 maxDeviationBps)` | `DEFAULT_ADMIN_ROLE` | Cambia la configuración | `InvalidConfig` (0 o > 10 000) | `ConfigUpdated` | REQ-ORACLE-008 |
 | `getNAV() → uint256` | view | NAV validado | `OracleSuspended`, `StaleNAV(updatedAt, heartbeat)` | — | REQ-ORACLE-002/004 |
 | `latestNAV() → (nav, updatedAt, suspended)` | view | Sin validar; **no usar para decisiones de riesgo** | — | — | REQ-ORACLE-011 |
 
-Constructor: `(admin, initialNav, heartbeat, maxDeviationBps)`; revierte con `ZeroNAV` o `InvalidConfig`. Despliegue: NAV 1e18, heartbeat 7 días (Amoy) o 24 h (piloto), desviación 50 bps.
+Constructor: `(admin, initialNav, heartbeat, maxDeviationBps)`; revierte con `ZeroNAV` o `InvalidConfig`. Despliegue: NAV 1e18, heartbeat 7 días (Amoy) o 24 h (piloto) (REQ-ORACLE-006), desviación 50 bps.
 
 ## 4. CollateralLendingPool (`CollateralLendingPool.sol`)
 
@@ -60,6 +60,9 @@ Constructor: `(admin, initialNav, heartbeat, maxDeviationBps)`; revierte con `Ze
 | `liquidate(address borrower, uint256 repayAmount) → seized` | `LIQUIDATOR_ROLE` | nonReentrant (**no** whenNotPaused) | Devenga; exige HF < 1 con `getNAV`; paga `min(repayAmount, obligations × closeFactor)`; recibe `min(paid × (1 + bonus) / NAV, collateral)` | `PositionHealthy(hf)`, `ZeroAmount`, `OracleSuspended`, `StaleNAV` | `Repaid`, `Liquidated(borrower, liquidator, repaid, seized, nav)`, `BadDebt(borrower, remaining)` | REQ-LIQ-001…009 |
 
 ### 4.2 Funciones del cliente
+
+Todas las funciones con importe revierten con `ZeroAmount` si el importe es 0 (REQ-CREDIT-014).
+
 | Función | Acceso | Mod. | Efecto | Errores | Eventos | REQ |
 |---|---|---|---|---|---|---|
 | `depositCollateral(uint256 shares)` | verificado | whenNotPaused, nonReentrant | Devenga; `collateral += shares`; `transferFrom` de BTMF | `NotVerified`, `ZeroAmount`, `EnforcedPause`, errores del token | `CollateralDeposited` | REQ-CREDIT-002, REQ-OPS-003 |
@@ -99,7 +102,7 @@ Constructor: `(admin, collateralToken, loanToken, oracle, registry, treasury, Ri
 
 Necesita: `AGENT_ROLE` en IdentityRegistry y MMFShareToken, `MINTER_ROLE` en EURd y `CREDIT_ROLE` en el pool (los concede `Deploy.s.sol:80-83`).
 
-## 7. Matriz de roles efectiva
+## 7. Matriz de roles efectiva (REQ-OPS-002, REQ-OPS-005)
 
 | Rol | Contrato | Funciones | Titular en el despliegue |
 |---|---|---|---|

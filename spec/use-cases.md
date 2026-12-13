@@ -9,7 +9,7 @@
 - **Flujo principal:** 1. El agente llama a `registerIdentity(empresa, país, tipo, caducidad)`. 2. El registro guarda la identidad. 3. `isVerified(empresa)` pasa a ser verdadero.
 - **Alternativos:** A1. El llamante no tiene `AGENT_ROLE` → `AccessControlUnauthorizedAccount`. A1b. `expiresAt ≤ now` → `InvalidExpiry` (REQ-KYC-004). A2. Baja con `removeIdentity` → la empresa deja de estar verificada (REQ-KYC-003).
 - **Postcondición:** la empresa puede recibir BTMF y operar con el pool hasta la caducidad.
-- **Requisitos:** REQ-KYC-001, REQ-KYC-002, REQ-KYC-003 · **Origen:** flujo-credito.mmd paso 1
+- **Requisitos:** REQ-KYC-001, REQ-KYC-002, REQ-KYC-003, REQ-KYC-004, REQ-KYC-005, REQ-KYC-006 · **Origen:** flujo-credito.mmd paso 1
 
 ## UC-002 Conceder línea de crédito
 - **Actor:** Admisión de riesgos (`CREDIT_ROLE`)
@@ -38,7 +38,8 @@
 ## UC-005 Devengar intereses y custodia
 - **Actor:** sistema (por tiempo)
 - **Flujo principal:** con cada operación sobre la posición se devenga el interés del 3,5 % anual sobre la deuda y la custodia del 0,05 % anual sobre el valor del colateral.
-- **Requisitos:** REQ-FEE-001, REQ-FEE-002 · **Origen:** flujo-credito.mmd (nota) · SPEC.md:L67-68
+- **Alternativos:** A1. Intervalo sin obligaciones ni colateral → no devenga. A2. Custodia valorada con `latestNAV` sin validar (REQ-FEE-006).
+- **Requisitos:** REQ-FEE-001, REQ-FEE-002, REQ-FEE-005, REQ-FEE-006, REQ-FEE-007 · **Origen:** flujo-credito.mmd (nota) · SPEC.md:L67-68
 
 ## UC-006 Devolver
 - **Actor:** Prestatario o cualquier tercero que pague por él (REQ-CREDIT-013, resuelve G-09)

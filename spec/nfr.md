@@ -27,6 +27,6 @@
 | Smart contract | OpenZeppelin 5, ReentrancyGuard, límites de parámetros, 28 tests y auditoría externa en el piloto | REQ-NFR-SEC-001…003, REQ-RISK-002, REQ-RISK-003 |
 | Oráculo del NAV | Caducidad, cortacircuitos del 0,5 % y revisión humana (`resume`) | REQ-ORACLE-002…005 |
 | Crimen financiero | Whitelist en token y pool, baja inmediata y congelación | REQ-NFR-CMP-001, REQ-KYC-003, REQ-TOKEN-003 |
-| Liquidez de fin de semana | LTV 80/85, close factor 50 % y el banco como liquidador | REQ-NFR-LIQ-001, REQ-LIQ-* |
-| Operacional (DORA) | Pausa de emergencia y roles separados | REQ-NFR-CMP-002, REQ-OPS-* |
+| Liquidez de fin de semana | LTV 80/85, close factor 50 % y el banco como liquidador | REQ-NFR-LIQ-001, REQ-LIQ-001…009 |
+| Operacional (DORA) | Pausa de emergencia y roles separados | REQ-NFR-CMP-002, REQ-OPS-001…005 |
 | Prenda legal | `forcedTransfer` del agente | REQ-TOKEN-004 |
