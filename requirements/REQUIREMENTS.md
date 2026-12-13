@@ -96,7 +96,8 @@
 - **[RECONCILED 2026-12-13] DIV-004 (B, la spec gana):** el código reiniciaba `updatedAt`. **Resuelto** por TASK-DEF-001 (commit `c6bef76`, test `test_ResumeDoesNotRefreshStaleNAV`); REQ-ORACLE-010 deprecado (CHG-2026-12-13-002, CR-014).
 
 ### REQ-ORACLE-006: Heartbeat por entorno [IMPORTED]
-> THE deployment SHALL configure `heartbeat` as 24 h in the pilot and as 7 days on Amoy, and THE web SHALL present the value that applies to each environment.
+> THE deployment SHALL configure `heartbeat` as 24 h in the pilot and as 7 days on the demo testnet (Sepolia or Amoy), and THE web SHALL present the value that applies to each environment.
+- **[CHG-2026-12-13-003]** CR-018 (MODIFY, adaptativo): «Amoy» → «demo testnet» (ADR-013).
 - **Source:** SPEC.md:L46, L130 · **Priority:** Medium
 - **[RECONCILED 2026-12-13] DIV-008 (B, la spec gana):** la landing muestra «24 h» como valor programado en los contratos. Defecto **TASK-DEF-003**.
 

@@ -54,7 +54,7 @@ Origen: SPEC.md:L57.
 |---|---|---|---|
 | nav | uint, 18 decimales | Valor liquidativo por participación, en EUR | SPEC.md:L58 |
 | updatedAt | timestamp | Momento de la última publicación | SPEC.md:L46 (implícito) |
-| heartbeat | segundos | Caducidad: 24 h en el piloto, 7 días en Amoy | SPEC.md:L46 |
+| heartbeat | segundos | Caducidad: 24 h en el piloto, 7 días en la testnet de la demo | SPEC.md:L46 · ADR-013 |
 | maxDeviationBps | bps | Salto máximo admitido: 50 bps | SPEC.md:L47 |
 | suspended | bool | Cortacircuitos activado | SPEC.md:L58 |
 
