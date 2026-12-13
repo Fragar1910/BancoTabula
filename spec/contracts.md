@@ -37,7 +37,7 @@ Constructor: `(name, symbol, admin, registry)`. En el despliegue: «Banco Tabula
 | Función | Acceso | Efecto | Errores | Eventos | REQ |
 |---|---|---|---|---|---|
 | `updateNAV(uint256 newNav)` | `PUBLISHER_ROLE` | Guarda el NAV y `updatedAt = now`; si la desviación es mayor que `maxDeviationBps`, `suspended = true` | `ZeroNAV` | `NAVUpdated(nav, prev, ts, publisher)`, `CircuitBreakerTripped(newNav, prev, deviationBps)` | REQ-ORACLE-001/003/009 |
-| `resume()` | `GUARDIAN_ROLE` | `suspended = false` y `updatedAt = now` | — | `OracleResumed(nav, guardian)` | REQ-ORACLE-005/010 |
+| `resume()` | `GUARDIAN_ROLE` | `suspended = false`. **Especificado:** no altera `updatedAt` (REQ-ORACLE-005). ⚠ La implementación actual también pone `updatedAt = now`: defecto TASK-DEF-001 / REQ-ORACLE-010 | — | `OracleResumed(nav, guardian)` | REQ-ORACLE-005/010 |
 | `suspend()` | `GUARDIAN_ROLE` | `suspended = true` | — | **ninguno** | REQ-ORACLE-007 |
 | `setConfig(uint64 heartbeat, uint16 maxDeviationBps)` | `DEFAULT_ADMIN_ROLE` | Cambia la configuración | `InvalidConfig` (0 o > 10 000) | `ConfigUpdated` | REQ-ORACLE-008 |
 | `getNAV() → uint256` | view | NAV validado | `OracleSuspended`, `StaleNAV(updatedAt, heartbeat)` | — | REQ-ORACLE-002/004 |
