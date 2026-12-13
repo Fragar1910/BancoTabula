@@ -7,4 +7,4 @@
 | FASE-3 | [TASK-FASE-3.md](TASK-FASE-3.md) | 10 | ✅ retroactivas |
 | FASE-4 | [TASK-FASE-4.md](TASK-FASE-4.md) | 4 | ✅ retroactivas |
 | FASE-5 | [TASK-FASE-5.md](TASK-FASE-5.md) | 5 | ✅ retroactivas |
-| Reconcile | [TASK-DEFECTS.md](TASK-DEFECTS.md) | 6 + 2 CR | ⏳ pendientes |
+| Reconcile + feedback | [TASK-DEFECTS.md](TASK-DEFECTS.md) | 7 + 2 CR | 4 ✅ · 3 ⏳ |

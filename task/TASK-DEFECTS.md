@@ -117,6 +117,26 @@ And /arquitectura muestra el SVG nuevo
 
 ---
 
+## TASK-DEF-006: Tarjeta «Oráculo NAV» compacta
+
+- [ ] **Status:** Pending
+- **Origen:** IF-DEF-003 → `changes/CHANGE-REPORT-2026-12-13-002.md` §7.3 (decisión del usuario: sin cambio de requisito)
+- **Refs:** REQ-ORACLE-006, TASK-DEF-003
+- **Prioridad:** Low (visible en la presentación)
+- **Files:** `web/src/app/page.tsx`
+- **Commit message:** `fix(web): tarjeta del oráculo compacta (24 h · 0,5 %; 7 días en Amoy en la descripción)`
+- **Revert strategy:** `git revert` (SAFE)
+
+### Acceptance Criteria
+```gherkin
+Given la landing en /
+Then el valor de la tarjeta «Oráculo NAV» es «24 h · 0,5 %» (una línea, como el resto)
+And la descripción es «7 días en la demo de Amoy · caducidad y cortacircuitos»
+And los tres números salen de PILOT
+```
+
+---
+
 ## Peticiones de cambio (para `/sdd:req-change`)
 
 | ID | Origen | Propuesta | Requisitos | Prioridad |
