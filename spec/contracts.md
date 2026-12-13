@@ -57,7 +57,7 @@ Constructor: `(admin, initialNav, heartbeat, maxDeviationBps)`; revierte con `Ze
 | `withdrawLiquidity(uint256, address to)` | `LENDER_ROLE` | nonReentrant | Retira caja ociosa | `InsufficientLiquidity(req, avail)` | `LiquidityWithdrawn` | REQ-CREDIT-009 |
 | `setCreditLine(address borrower, uint256 limit)` | `CREDIT_ROLE` | — | Devenga; si `limit > actual`, `feesOwed += Δ × originationFeeBps`; fija el límite | `NotVerified(borrower)` | `CreditLineSet(borrower, limit, fee)` | REQ-CREDIT-001, REQ-FEE-003, REQ-CREDIT-018 |
 | `pause()` / `unpause()` | `GUARDIAN_ROLE` | — | Pausa aportar, disponer y retirar | `EnforcedPause` / `ExpectedPause` | `Paused` / `Unpaused` | REQ-OPS-001/003 |
-| `liquidate(address borrower, uint256 repayAmount) → seized` | `LIQUIDATOR_ROLE` | nonReentrant (**no** whenNotPaused) | Devenga; exige HF < 1 con `getNAV`; paga `min(repayAmount, obligations × closeFactor)`; recibe `min(paid × (1 + bonus) / NAV, collateral)` | `PositionHealthy(hf)`, `ZeroAmount`, `OracleSuspended`, `StaleNAV` | `Repaid`, `Liquidated(borrower, liquidator, repaid, seized, nav)`, `BadDebt(borrower, remaining)` | REQ-LIQ-001…009 |
+| `liquidate(address borrower, uint256 repayAmount) → seized` | `LIQUIDATOR_ROLE` | nonReentrant (**no** whenNotPaused) | Devenga; exige HF < 1 con `getNAV`; paga `min(repayAmount, obligations × closeFactor)`; recibe `min(paid × (1 + bonus) / NAV, collateral)` | `PositionHealthy(hf)`, `ZeroAmount`, `OracleSuspended`, `StaleNAV`. Nota: el bonus se aplica sobre el total pagado (comisiones + deuda); política de negocio pendiente (AUDIT IMP-002, deferred) | `Repaid`, `Liquidated(borrower, liquidator, repaid, seized, nav)`, `BadDebt(borrower, remaining)` | REQ-LIQ-001…009 |
 
 ### 4.2 Funciones del cliente
 
