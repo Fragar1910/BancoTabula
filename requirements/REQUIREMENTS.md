@@ -252,8 +252,9 @@ Then HF < 1 y la posición sigue siendo liquidable
 ## 9. Utilidades de la demo (solo testnet)
 
 ### REQ-DEMO-001: Grifo de EURd [IMPORTED]
-> THE EuroStablecoinMock SHALL let any address claim up to 1 000 EURd per day.
+> THE EuroStablecoinMock SHALL let any address claim 1 000 EURd at most once per rolling 24-hour window since that address's previous claim.
 - **Source:** SPEC.md:L30, L60 · **Priority:** Medium
+- **[CHG-2026-12-13-001]** CR-010 (MODIFY, AUDIT AMB-004): antes decía «per day». Alineado con REQ-DEMO-005 y `contracts.md` §5.
 
 ### REQ-DEMO-002: Alta exprés del visitante [IMPORTED]
 > WHEN a visitor requests express onboarding THE DemoOnboarding contract SHALL prepare the visitor's address so it can run the credit flow, and SHALL be deployed only on testnets.
