@@ -109,7 +109,7 @@ Necesita: `AGENT_ROLE` en IdentityRegistry y MMFShareToken, `MINTER_ROLE` en EUR
 | `DEFAULT_ADMIN_ROLE` | los 5 | gestión de roles, `setTreasury`, `setConfig`, `setIdentityRegistry` | deployer |
 | `AGENT_ROLE` | Registry, Token | registro y baja de identidades; mint, burn, freeze, forcedTransfer, pause del token | deployer + DemoOnboarding |
 | `PUBLISHER_ROLE` | Oracle | `updateNAV` | deployer |
-| `GUARDIAN_ROLE` | Oracle, Pool | `resume`, `suspend`; `pause`/`unpause` del pool | deployer |
+| `GUARDIAN_ROLE` | Oracle, Pool | `resume`, `suspend`; `pause`/`unpause` del pool; **rescate del colateral sin KYC** (planned: REQ-CREDIT-020, CR-004) | deployer |
 | `CREDIT_ROLE` | Pool | `setCreditLine` | deployer + DemoOnboarding |
 | `RISK_ROLE` | Pool | `setRiskParams`, `setFeeParams` | deployer |
 | `LENDER_ROLE` | Pool | liquidez | deployer |

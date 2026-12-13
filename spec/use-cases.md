@@ -117,10 +117,10 @@ Un flujo por actor *(AUDIT INC-003)*. Precondición común: el llamante tiene el
 | Agente (`AGENT_ROLE`) | `setAddressFrozen`, `forcedTransfer`, `pause` del token | destino de `forcedTransfer` no verificado → `NotVerified` | estado del token actualizado | REQ-TOKEN-003/004, REQ-OPS-004 |
 
 ## UC-016 Rescate del colateral de un prestatario sin KYC *(AUDIT SIL-001)*
-- **Actor:** rol autorizado del banco (operaciones de KYC, en coordinación con el agente de transferencias)
+- **Actor:** Guardián (`GUARDIAN_ROLE`), en coordinación con el agente, que designa la dirección de destino (REQ-CREDIT-020, decisión Q-001)
 - **Precondición:** `!isVerified(prestatario)` ∧ obligaciones = 0 ∧ `collateral > 0`; el agente ha designado una dirección de destino verificada (el propio prestatario tras regularizar su situación, o una cuenta de custodia del banco).
 - **Flujo principal:** 1. El rol autorizado solicita liberar el colateral de la posición. 2. Se comprueba que no hay obligaciones. 3. Las participaciones salen del pool hacia la dirección designada. 4. `position.collateral` y `totalCollateral` se reducen en la misma cantidad (INV-007).
-- **Alternativos:** A1. Obligaciones > 0 → se rechaza; solo caben `repay` (UC-006) o `liquidate` (UC-008). A2. Destino no verificado → se rechaza (INV-010). A3. Llamante sin rol → se rechaza.
+- **Alternativos:** A1. Obligaciones > 0 → se rechaza; solo caben `repay` (UC-006) o `liquidate` (UC-008). A2. Destino no verificado → se rechaza (INV-010). A3. Llamante sin `GUARDIAN_ROLE` → se rechaza.
 - **Postcondición:** posición sin colateral ni obligaciones (estado SinKYC).
-- **Nota:** `forcedTransfer` del token desde el pool **no** cumple la postcondición, porque descuadraría INV-007. El mecanismo está pendiente de **CR-004** (requisito propuesto REQ-CREDIT-020 vía `req-change`).
-- **Requisitos:** REQ-CREDIT-019 · (propuesto) REQ-CREDIT-020
+- **Nota:** `forcedTransfer` del token desde el pool **no** cumple la postcondición, porque descuadraría INV-007. El mecanismo está pendiente de **CR-004**.
+- **Requisitos:** REQ-CREDIT-019, REQ-CREDIT-020

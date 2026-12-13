@@ -155,6 +155,11 @@ Then revierte con OracleSuspended
 > THE pool SHALL accept collateral deposits and borrowings at any time, without business-hour restrictions.
 - **Source:** SPEC.md:L8-10 · flujo-credito.mmd (`Viernes 19:00 · T2 cerrado`) · **Priority:** High
 
+### REQ-CREDIT-020: Rescate del colateral de un prestatario sin KYC [CHG-2026-12-13-001]
+> WHEN an account with `GUARDIAN_ROLE` requests the release of the collateral of a borrower who is not verified and has zero obligations THE pool SHALL transfer that collateral to a verified address designated by the agent, and SHALL reduce `position.collateral` and `totalCollateral` by the same amount; IF the borrower has obligations > 0 or the destination is not verified THEN THE pool SHALL reject the release.
+- **Source:** CR-013 · AUDIT SIL-001 · decisión del usuario (Q-001: `GUARDIAN_ROLE`) · **Priority:** High · **Estado:** planned (código: CR-004)
+- **Traza:** UC-016, WF-002 (Bloqueada → SinKYC), INV-007, INV-010, REQ-CREDIT-019
+
 ---
 
 ## 5. Intereses y comisiones
