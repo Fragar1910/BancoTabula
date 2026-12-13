@@ -57,7 +57,7 @@
 | Estado | Evento | Destino | Efecto en el pool |
 |---|---|---|---|
 | Válido | `updateNAV` con desviación ≤ 0,5 % | Válido | — |
-| Válido | `updateNAV` con desviación > 0,5 % | Suspendido (el NAV nuevo se guarda) | `borrow`, `withdraw` y `liquidate` revierten |
+| Válido | `updateNAV` con desviación > 0,5 % | Suspendido (el NAV nuevo se guarda) | `borrow`, `withdrawCollateral` con obligaciones y `liquidate` revierten; sin obligaciones, la retirada procede (INV-003) |
 | Válido | pasa `heartbeat` sin publicar | Caducado | ídem |
 | Válido | `suspend()` del guardián | Suspendido | ídem |
 | Suspendido / Caducado | `resume()` del guardián | Válido (y `updatedAt = now`, IR-06) | se reanuda |

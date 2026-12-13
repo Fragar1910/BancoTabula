@@ -50,7 +50,7 @@
 ## UC-007 Retirar colateral
 - **Actor:** Tesorería de empresa
 - **Flujo principal:** 1. `withdrawCollateral(10 M)`. 2. El pool devuelve las participaciones BTMF.
-- **Alternativos:** A1. NAV caducado o suspendido → revierte. A2. Pool en pausa → revierte. A3. La retirada dejaría el LTV > 80 % → `LTVExceeded` (REQ-CREDIT-011, resuelve G-01). A4. Cliente sin KYC vigente → `NotVerified`: el colateral queda bloqueado (REQ-CREDIT-019, IR-02).
+- **Alternativos:** A1. Con obligaciones > 0 y NAV caducado o suspendido → revierte (`OracleSuspended` / `StaleNAV`); sin obligaciones, la retirada procede sin consultar el oráculo (INV-003, AUDIT CON-001). A2. Pool en pausa → revierte. A3. La retirada dejaría el LTV > 80 % → `LTVExceeded` (REQ-CREDIT-011, resuelve G-01). A4. Cliente sin KYC vigente → `NotVerified`: el colateral queda bloqueado (REQ-CREDIT-019, IR-02).
 - **Postcondición:** la posición está en estado `ConLinea`.
 - **Requisitos:** REQ-CREDIT-006, REQ-CREDIT-008 · **Origen:** flujo-credito.mmd rama «Lunes»
 
