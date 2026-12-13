@@ -93,7 +93,7 @@
 ### REQ-ORACLE-005: Reanudación con revisión humana [IMPORTED]
 > WHEN an account with `GUARDIAN_ROLE` calls `resume()` THE NAVOracle SHALL leave the suspended state **without altering the NAV timestamp** (staleness keeps being governed by REQ-ORACLE-002).
 - **Source:** SPEC.md:L58, L88, L117 · **Priority:** High
-- **[RECONCILED 2026-12-13] DIV-004 (B, la spec gana):** el código reinicia `updatedAt` (REQ-ORACLE-010). Defecto **TASK-DEF-001**.
+- **[RECONCILED 2026-12-13] DIV-004 (B, la spec gana):** el código reiniciaba `updatedAt`. **Resuelto** por TASK-DEF-001 (commit `c6bef76`, test `test_ResumeDoesNotRefreshStaleNAV`); REQ-ORACLE-010 deprecado (CHG-2026-12-13-002, CR-014).
 
 ### REQ-ORACLE-006: Heartbeat por entorno [IMPORTED]
 > THE deployment SHALL configure `heartbeat` as 24 h in the pilot and as 7 days on Amoy, and THE web SHALL present the value that applies to each environment.
@@ -360,7 +360,7 @@ Los escenarios de calidad y los criterios de verificación están en `spec/nfr.m
 ## 13. Requisitos derivados del código (reverse-engineer, 2026-12-13)
 
 > Marcas originales: `[INFERRED]` = comportamiento observable en el código que SPEC.md no menciona; `[IMPLICIT-RULE]` = regla de negocio codificada en un condicional sin documentar.
-> **`/sdd:reconcile` (2026-12-13): todos aceptados como `RECONCILED`**, salvo REQ-ORACLE-010, que se clasifica como **DEFECT** (la spec gana: ver DIV-004). Ver `reconciliation/RECONCILIATION-REPORT.md`.
+> **`/sdd:reconcile` (2026-12-13): todos aceptados como `RECONCILED`**, salvo REQ-ORACLE-010, que se clasificó como **DEFECT** (la spec gana: ver DIV-004) y quedó **deprecado** tras corregirse el código (CR-014, §15). Ver `reconciliation/RECONCILIATION-REPORT.md`.
 > ⚠ indica que el comportamiento está identificado como riesgo en `findings/FINDINGS-REPORT.md`: se documenta **lo que hace el código**, no lo que debería hacer.
 
 ### Identidad
@@ -383,7 +383,7 @@ Los escenarios de calidad y los criterios de verificación están en `spec/nfr.m
 | REQ-ORACLE-007 | WHEN an account with `GUARDIAN_ROLE` calls `suspend()` THE NAVOracle SHALL enter the suspended state (no event emitted). | RECONCILED (INFERRED) | `NAVOracle.sol:70-72` | Medium |
 | REQ-ORACLE-008 | THE NAVOracle SHALL let `DEFAULT_ADMIN_ROLE` change `heartbeat` (> 0) and `maxDeviationBps` (1…10 000). | RECONCILED (INFERRED) | `NAVOracle.sol:74-79` | Medium |
 | REQ-ORACLE-009 | WHEN the circuit breaker trips THE NAVOracle SHALL still store the jumped NAV as the current value. | RECONCILED (IMPLICIT-RULE) | `NAVOracle.sol:53-59` | Medium |
-| REQ-ORACLE-010 | WHEN `resume()` is called THE NAVOracle SHALL reset `updatedAt` to now, so a previously stale NAV becomes valid again. ⚠ IR-06 | DEFECT (DIV-004 → TASK-DEF-001) | `NAVOracle.sol:63-67` | High |
+| ~~REQ-ORACLE-010~~ | **Deprecated (2026-12-13)**: ver §15. | DEPRECATED (CR-014) | — | — |
 | REQ-ORACLE-011 | THE NAVOracle SHALL expose `latestNAV()` returning (nav, updatedAt, suspended) without validation, for dashboards. | RECONCILED (INFERRED) | `NAVOracle.sol:89-91` | Low |
 | REQ-ORACLE-012 | IF `newNav = 0` (or `initialNav = 0`) THEN THE NAVOracle SHALL revert (`ZeroNAV`). | RECONCILED (INFERRED) | `NAVOracle.sol:35,49` | Medium |
 
@@ -486,6 +486,14 @@ Los escenarios de calidad y los criterios de verificación están en `spec/nfr.m
 
 ---
 
+## 15. Requisitos deprecados
+
+| ID | Enunciado anterior | Status | Motivo | Migración |
+|---|---|---|---|---|
+| REQ-ORACLE-010 | WHEN `resume()` is called THE NAVOracle SHALL reset `updatedAt` to now, so a previously stale NAV becomes valid again. | **Deprecated (2026-12-13)**, CR-014 | Describía un defecto (DIV-004, IR-06) que se corrigió con TASK-DEF-001 (`c6bef76`); el comportamiento vigente es REQ-ORACLE-005 | Ninguna: `PublishNAV.s.sol` publica antes de reanudar. El ID no se reutiliza |
+
+---
+
 ## Resumen
 
 > Versión **1.1.0** (2026-12-13, CHG-2026-12-13-001). Los 3 requisitos añadidos están en estado *planned* (pendientes de código: CR-003, CR-004).
@@ -494,7 +502,7 @@ Los escenarios de calidad y los criterios de verificación están en `spec/nfr.m
 |---|---|---|---|---|---|---|---|---|
 | KYC | 3 | 3 | 0 | 6 | 2 | 2 | 1 | 1 |
 | TOKEN | 6 | 3 | 0 | 9 | 1 | 5 | 1 | 2 |
-| ORACLE | 6 | 6 | 0 | 12 | 4 | 2 | 5 | 1 |
+| ORACLE | 6 | 5 | 0 | 11 | 4 | 1 | 5 | 1 |
 | CREDIT | 10 | 9 | 1 | 20 | 8 | 6 | 3 | 3 |
 | FEE | 4 | 3 | 0 | 7 | 1 | 3 | 3 | 0 |
 | LIQ | 5 | 4 | 0 | 9 | 2 | 5 | 2 | 0 |
@@ -502,6 +510,7 @@ Los escenarios de calidad y los criterios de verificación están en `spec/nfr.m
 | OPS | 2 | 3 | 0 | 5 | 1 | 3 | 1 | 0 |
 | DEMO | 2 | 3 | 0 | 5 | 0 | 0 | 3 | 2 |
 | WEB | 6 | 5 | 0 | 11 | 0 | 5 | 5 | 1 |
-| **Funcionales** | **48** | **40** | **3** | **91** | **21** | **35** | **25** | **10** |
+| **Funcionales** | **48** | **39** | **3** | **90** | **21** | **34** | **25** | **10** |
 | NFR | 11 | 3 | 0 | 14 | 4 | 7 | 2 | 1 |
 | Roadmap (planned) | 7 | 0 | 0 | 7 | — | — | — | — |
+| Deprecados (§15) | — | 1 | — | 1 | — | — | — | — |

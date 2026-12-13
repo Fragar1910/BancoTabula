@@ -63,5 +63,5 @@ Los nombres de estado siguen la lista canónica de `spec/domain.md` ENT-005. `En
 | Válido | `updateNAV` con desviación > 0,5 % | Suspendido (el NAV nuevo se guarda) | `borrow`, `withdrawCollateral` con obligaciones y `liquidate` revierten; sin obligaciones, la retirada procede (INV-003) |
 | Válido | pasa `heartbeat` sin publicar | Caducado | ídem |
 | Válido | `suspend()` del guardián | Suspendido | ídem |
-| Suspendido / Caducado | `resume()` del guardián | Válido si `now ≤ updatedAt + heartbeat`; si no, Caducado hasta un nuevo `updateNAV` (⚠ la implementación actual revalida: TASK-DEF-001) | se reanuda si es Válido |
+| Suspendido / Caducado | `resume()` del guardián | Válido si `now ≤ updatedAt + heartbeat`; si no, Caducado hasta un nuevo `updateNAV` (REQ-ORACLE-005) | se reanuda si es Válido |
 | Caducado | `updateNAV` | Válido o Suspendido | — |
