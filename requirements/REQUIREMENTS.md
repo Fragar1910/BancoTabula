@@ -241,6 +241,18 @@ When el tipo pasa al 5,0 % y transcurren otros 30 días
 Then interés = 2 M × (3,5 % × 30 + 5,0 % × 30) / 365 (± redondeo)
 ```
 
+### REQ-RISK-007: Preaviso de cambios de parámetros (timelock 48 h) [CHG-2026-12-13-001]
+> WHEN `RISK_ROLE` schedules a change of `RiskParams` or `FeeParams` THE system SHALL make it effective only after a timelock delay of 48 hours, during which the scheduled change is publicly visible on-chain.
+- **Source:** CR-012 · AUDIT SIL-004 · decisión del usuario (Q-002: 48 h) · **Priority:** High · **Estado:** planned (código: CR-003)
+- **Traza:** ADR-010, REQ-NFR-SEC-005, `spec/contracts.md` §4.1 (`setRiskParams`)
+```gherkin
+Given un cambio de RiskParams programado en t0
+When se intenta ejecutar en t0 + 47 h
+Then revierte
+When se ejecuta en t0 + 48 h
+Then los parámetros nuevos rigen desde ese instante
+```
+
 ---
 
 ## 8. Operación y roles
