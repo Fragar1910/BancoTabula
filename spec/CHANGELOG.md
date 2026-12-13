@@ -1,5 +1,18 @@
 # CHANGELOG · especificaciones Banco Tabula
 
+## v1.2.0 — 2026-12-13
+
+### Deprecated
+- REQ-ORACLE-010: `resume()` reiniciaba `updatedAt`. Defecto corregido en TASK-DEF-001 (`c6bef76`) (CR-014, IF-DEF-001)
+
+### Changed
+- REQ-NFR-SEC-002: cumplimiento medido por invariante, no por número de tests; `nfr.md` 28/28 → 31/31 (CR-015, IF-DEF-002)
+- `contracts.md` §3 y WF-003: se eliminan las notas ⚠ sobre el defecto de `resume()` (CR-014)
+- REQ-ORACLE-005: anotado como resuelto
+
+### Change Report
+Ver `changes/CHANGE-REPORT-2026-12-13-002.md`.
+
 ## v1.1.0 — 2026-12-13
 
 ### Added
