@@ -47,7 +47,7 @@ Then la tarjeta «Comisión de apertura» indica «sobre el aumento del límite�
 
 ## TASK-DEF-003: Caducidad del NAV por entorno en la landing
 
-- [ ] **Status:** Pending
+- [x] **Status:** Completed (2026-12-13) · next build + HTML de / verificado
 - **Origen:** DIV-008 (BUG_OR_DEFECT, B) · F-15 · F-21 (`navHeartbeatHours` sin uso)
 - **Refs:** REQ-ORACLE-006
 - **Prioridad:** Medium (visible en la presentación)

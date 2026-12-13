@@ -26,7 +26,8 @@ export const PILOT = {
   spreadBps: 150,
   originationFeeBps: 20,
   custodyFeeBps: 5,
-  navHeartbeatHours: 24,
+  navHeartbeatHours: 24, // piloto (REQ-ORACLE-006)
+  navHeartbeatDaysDemo: 7, // demo en Amoy: Deploy.s.sol NAV_HEARTBEAT por defecto
   navMaxDeviationBps: 50,
 } as const;
 

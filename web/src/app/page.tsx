@@ -11,7 +11,11 @@ const PARAMS = [
   { k: "Tipo al cliente", v: pct(PILOT.referenceRateBps + PILOT.spreadBps), h: "2,0 % coste de fondos + 1,5 % diferencial" },
   { k: "Comisión de apertura", v: pct(PILOT.originationFeeBps), h: "sobre el aumento del límite" },
   { k: "Custodia", v: pct(PILOT.custodyFeeBps), h: "anual sobre el colateral" },
-  { k: "Oráculo NAV", v: "24 h · 0,5 %", h: "caducidad y cortacircuitos" },
+  {
+    k: "Oráculo NAV",
+    v: `${PILOT.navHeartbeatHours} h (piloto) · ${PILOT.navHeartbeatDaysDemo} días (demo Amoy) · ${pct(PILOT.navMaxDeviationBps)}`,
+    h: "caducidad y cortacircuitos",
+  },
 ];
 
 const REVENUE = [
