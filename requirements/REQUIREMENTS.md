@@ -329,7 +329,7 @@ Los escenarios de calidad y los criterios de verificación están en `spec/nfr.m
 | ID | Requisito (EARS) | Origen | Prioridad | Estado |
 |---|---|---|---|---|
 | REQ-NFR-SEC-001 | THE contracts SHALL build on OpenZeppelin 5 and protect every pool function that transfers tokens with ReentrancyGuard. *(RECONCILED DIV-010)* | SPEC.md:L116 | Critical | active |
-| REQ-NFR-SEC-002 | THE contract test suite SHALL cover the invariants INV-001…006, including a fuzz test of ≥ 256 runs for INV-002. | SPEC.md:L73-80, L116 | Critical | **partial** *(CR-009: INV-003 con obligaciones, INV-004(b/c) e INV-006 pendientes de TG-02, TG-05 y TG-01)* |
+| REQ-NFR-SEC-002 | THE contract test suite SHALL cover the invariants INV-001…006, including a fuzz test of ≥ 256 runs for INV-002; compliance is measured per invariant, not by test count. *(CR-015)* | SPEC.md:L73-80, L116 | Critical | **partial** *(CR-009: INV-003 con obligaciones, INV-004(b/c) e INV-006 pendientes de TG-02, TG-05 y TG-01)* |
 | REQ-NFR-SEC-003 | THE contracts SHALL undergo an external security audit before the pilot. | SPEC.md:L116 | High | planned |
 | REQ-NFR-SEC-004 | THE production role keys SHALL be held in MPC/HSM custody. | SPEC.md:L94 · arquitectura.mmd | High | planned |
 | REQ-NFR-SEC-005 | THE production parameter changes SHALL pass through a timelock. | SPEC.md:L94 | High | planned |

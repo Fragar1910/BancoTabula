@@ -6,7 +6,7 @@
 | ID | Atributo | Estímulo → respuesta esperada | Verificación | Estado |
 |---|---|---|---|---|
 | REQ-NFR-SEC-001 | Seguridad (contratos) | Llamada reentrante a una función del pool que transfiere tokens → revierte *(RECONCILED DIV-010)* | Revisión de código: `nonReentrant` en las funciones que mueven fondos | active |
-| REQ-NFR-SEC-002 | Seguridad (pruebas) | `forge test` → 28 tests en verde, fuzz de INV-002 con ≥ 256 ejecuciones | `forge test -vv` (2026-12-13: 28/28 pasan con Foundry 1.3.5) | **parcial**: INV-003 (retirada con obligaciones), INV-004(b/c) e INV-006 (aportar y retirar) pendientes de TG-02, TG-05 y TG-01 *(AUDIT CON-004)* |
+| REQ-NFR-SEC-002 | Seguridad (pruebas) | `forge test` → la suite cubre INV-001…006, con fuzz de INV-002 de ≥ 256 ejecuciones; sin número fijo de tests *(CR-015)* | `forge test -vv` (última ejecución 2026-12-13: 31/31 con Foundry 1.3.5) | **parcial**: INV-003 (retirada con obligaciones), INV-004(b/c) e INV-006 (aportar y retirar) pendientes de TG-02, TG-05 y TG-01 *(AUDIT CON-004)* |
 | REQ-NFR-SEC-003 | Seguridad (auditoría) | Antes del piloto → informe de auditoría externa sin hallazgos críticos abiertos | Informe del auditor | planned |
 | REQ-NFR-SEC-004 | Custodia de claves | Firma de una operación con rol → mediante MPC/HSM, nunca con una clave en claro | Procedimiento operativo del banco | planned |
 | REQ-NFR-SEC-005 | Gobierno de cambios | `setRiskParams` / `setFeeParams` → retardo de timelock antes de surtir efecto | Despliegue con `TimelockController` | planned |
@@ -24,7 +24,7 @@
 
 | Riesgo | Control | NFR / REQ |
 |---|---|---|
-| Smart contract | OpenZeppelin 5, ReentrancyGuard, límites de parámetros, 28 tests y auditoría externa en el piloto | REQ-NFR-SEC-001…003, REQ-RISK-002, REQ-RISK-003 |
+| Smart contract | OpenZeppelin 5, ReentrancyGuard, límites de parámetros, suite de tests por invariante (31 a 13/12/2026) y auditoría externa en el piloto | REQ-NFR-SEC-001…003, REQ-RISK-002, REQ-RISK-003 |
 | Oráculo del NAV | Caducidad, cortacircuitos del 0,5 % y revisión humana (`resume`) | REQ-ORACLE-002…005 |
 | Crimen financiero | Whitelist en token y pool, baja inmediata y congelación | REQ-NFR-CMP-001, REQ-KYC-003, REQ-TOKEN-003 |
 | Liquidez de fin de semana | LTV 80/85, close factor 50 % y el banco como liquidador | REQ-NFR-LIQ-001, REQ-LIQ-001…009 |
