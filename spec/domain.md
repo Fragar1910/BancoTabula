@@ -161,3 +161,4 @@ En producción las claves viven en custodia MPC/HSM (REQ-NFR-SEC-004) y los camb
 | INV-009 | `repay` nunca cobra más que `feesOwed + debt`. | `CollateralLendingPool.sol:370-371` |
 | INV-010 | Ninguna dirección no verificada recibe BTMF, salvo `address(0)` (burn). | `MMFShareToken.sol:96` |
 | INV-011 | El devengo de cada intervalo de tiempo usa los `FeeParams` vigentes **en ese intervalo**: un cambio de tarifas no se aplica a tiempo anterior a su fecha efectiva. *(AUDIT IMP-001 · ADR-010)* ⚠ La implementación actual no lo cumple → CR-003 | especificado (no implementado) |
+| INV-012 | `totalDebt = Σ position.debt` sobre todas las posiciones, incluida la deuda Incobrable; `utilizationBps` depende de ello. *(AUDIT INV-W02)* | `CollateralLendingPool.sol:218,349,378` |
