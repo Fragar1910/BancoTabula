@@ -71,7 +71,8 @@
 
 ## UC-010 Reanudar oráculo tras el cortacircuitos
 - **Actor:** Riesgos (`GUARDIAN_ROLE`)
-- **Flujo principal:** 1. Revisión humana del salto. 2. `resume()`. 3. `getNAV()` vuelve a responder.
+- **Flujo principal:** 1. Revisión humana del salto. 2. `resume()`. 3. `getNAV()` vuelve a responder si el NAV no está caducado (CON-002).
+- **Pendiente:** tiempo máximo de reacción del guardián y escalado si se supera (AUDIT AMB-003, deferred). Mientras dure la revisión no se presta, no se retira con obligaciones ni se liquida.
 - **Requisitos:** REQ-ORACLE-004, REQ-ORACLE-005 · **Origen:** flujo-credito.mmd
 
 ## UC-011 Pausa de emergencia
