@@ -79,6 +79,14 @@ El antes y el después de cada cambio están en `changes/CHANGE-PLAN-CHG-2026-12
 ## 8. Git Commits
 ```
 b45ec2e docs(changes): plan de cambio CHG-2026-12-13-001 (8 CR)
+1b10742 fix(specs): modify REQ-CREDIT-006 - NAV válido solo para retirar con obligaciones
+3ad2c9a fix(specs): modify REQ-LIQ-005 - condición h* en lugar de «caída moderada»
+97d341f fix(specs): modify REQ-KYC-005 - identidades de infraestructura sin caducidad
+80f8863 fix(specs): modify REQ-NFR-SEC-002 - estado parcial de la cobertura de invariantes
+b28a068 fix(specs): modify REQ-DEMO-001 - grifo con ventana deslizante de 24 h
+79f181b feat(specs): add REQ-RISK-006 - tarifas solo desde su fecha efectiva
+7edd8d3 feat(specs): add REQ-RISK-007 - timelock de 48 h para cambios de parámetros
+819e7af feat(specs): add REQ-CREDIT-020 - rescate del colateral sin KYC por el guardián
 cf6b74f docs(specs): REQUIREMENTS v1.1.0 — resumen, traza a código y CHANGELOG (CHG-2026-12-13-001)
 ```
 
