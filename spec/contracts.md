@@ -51,7 +51,7 @@ Constructor: `(admin, initialNav, heartbeat, maxDeviationBps)`; revierte con `Ze
 | Función | Acceso | Mod. | Efecto | Errores | Eventos | REQ |
 |---|---|---|---|---|---|---|
 | `setRiskParams(RiskParams)` | `RISK_ROLE` | — | Valida y fija. **Especificado:** con preaviso vía timelock antes de la fecha efectiva (ADR-010). ⚠ La implementación actual aplica el cambio al instante → CR-003 | `InvalidParams` | `RiskParamsUpdated` | REQ-RISK-001/002/005 |
-| `setFeeParams(FeeParams)` | `RISK_ROLE` | — | Valida y fija. **Especificado:** el nuevo tipo solo rige desde su fecha efectiva; el devengo previo usa el tipo anterior (INV-011, ADR-010). ⚠ La implementación actual no devenga las posiciones antes del cambio → CR-003 | `InvalidParams` | `FeeParamsUpdated` | REQ-RISK-001/003 |
+| `setFeeParams(FeeParams)` | `RISK_ROLE` | — | Valida y fija. **Especificado:** el nuevo tipo solo rige desde su fecha efectiva; el devengo previo usa el tipo anterior (INV-011, ADR-010, REQ-RISK-006). ⚠ La implementación actual no devenga las posiciones antes del cambio → CR-003 | `InvalidParams` | `FeeParamsUpdated` | REQ-RISK-001/003 |
 | `setTreasury(address)` | `DEFAULT_ADMIN_ROLE` | — | Cambia el destino de las comisiones | `ZeroAddress` | `TreasuryUpdated` | REQ-CREDIT-015 |
 | `supplyLiquidity(uint256)` | `LENDER_ROLE` | nonReentrant | `transferFrom` de EUR al pool | `ZeroAmount` | `LiquiditySupplied` | REQ-CREDIT-009 |
 | `withdrawLiquidity(uint256, address to)` | `LENDER_ROLE` | nonReentrant | Retira caja ociosa | `InsufficientLiquidity(req, avail)` | `LiquidityWithdrawn` | REQ-CREDIT-009 |

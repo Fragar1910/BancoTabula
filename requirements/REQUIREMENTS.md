@@ -231,6 +231,16 @@ Then HF < 1 y la posición sigue siendo liquidable
 > THE deployment SHALL initialise LTV 80 %, threshold 85 %, bonus 2 %, close factor 50 %, cost of funds 2,0 %, spread 1,5 %, origination 0,20 %, custody 0,05 %, and NAV max deviation 0,5 %.
 - **Source:** SPEC.md:L36-47 · **Priority:** High
 
+### REQ-RISK-006: Tarifas desde su fecha efectiva [CHG-2026-12-13-001]
+> WHEN `FeeParams` change THE pool SHALL accrue every position's interest and custody up to the effective date at the previous rates, and SHALL apply the new rates only from that date.
+- **Source:** CR-011 · AUDIT IMP-001 · decisión del usuario (2026-12-13) · **Priority:** High · **Estado:** planned (código: CR-003)
+- **Traza:** INV-011, ADR-010, `spec/contracts.md` §4.1 (`setFeeParams`)
+```gherkin
+Given 2 M de deuda durante 30 días al 3,5 %
+When el tipo pasa al 5,0 % y transcurren otros 30 días
+Then interés = 2 M × (3,5 % × 30 + 5,0 % × 30) / 365 (± redondeo)
+```
+
 ---
 
 ## 8. Operación y roles
