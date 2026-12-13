@@ -137,30 +137,6 @@ And los tres números salen de PILOT
 
 ---
 
-## TASK-DEF-007: Soporte de Sepolia como red de la demo (adaptativo)
-
-- [ ] **Status:** Pending
-- **Origen:** CHG-2026-12-13-003 §7.3 · ADR-013
-- **Refs:** REQ-DEMO-002, REQ-WEB-005, REQ-ORACLE-006, REQ-NFR-DEP-001
-- **Prioridad:** High (bloquea el despliegue on-chain de la demo)
-- **Files:** `web3/src/demo/DemoOnboarding.sol`, `web3/test/CollateralLendingPool.t.sol`, `web3/foundry.toml`, `web3/.env.example`, `web3/script/Deploy.s.sol` (comentario de uso), `web/src/lib/wagmi.ts`, `web/src/config/contracts.ts`, `web/src/components/providers/Web3Provider.tsx`, `web/src/components/demo/OnchainDemo.tsx`, `web/src/components/demo/TxHistory.tsx`, `web/src/app/demo/page.tsx`, `web/src/app/page.tsx`, `web/src/app/layout.tsx`, `web/.env.example`
-- **Commit message:** `feat(demo): Sepolia como red de la demo (ADR-013)`
-- **Revert strategy:** `git revert` (SAFE; Amoy y Anvil siguen soportadas)
-
-### Acceptance Criteria
-```gherkin
-Given block.chainid = 11155111
-When se despliega DemoOnboarding
-Then tiene éxito (y 137 sigue revirtiendo con UnsupportedChain)
-
-Given deployed-addresses.json con chainId 11155111
-Then la web ofrece Sepolia en RainbowKit, el explorador es sepolia.etherscan.io
-And la pestaña on-chain y /demo nombran «Ethereum Sepolia»
-And ningún RPC por defecto apunta a rpc-amoy.polygon.technology
-```
-
----
-
 ## Peticiones de cambio (para `/sdd:req-change`)
 
 | ID | Origen | Propuesta | Requisitos | Prioridad |

@@ -43,7 +43,7 @@ Constructor: `(name, symbol, admin, registry)`. En el despliegue: «Banco Tabula
 | `getNAV() → uint256` | view | NAV validado | `OracleSuspended`, `StaleNAV(updatedAt, heartbeat)` | — | REQ-ORACLE-002/004 |
 | `latestNAV() → (nav, updatedAt, suspended)` | view | Sin validar; **no usar para decisiones de riesgo** | — | — | REQ-ORACLE-011 |
 
-Constructor: `(admin, initialNav, heartbeat, maxDeviationBps)`; revierte con `ZeroNAV` o `InvalidConfig`. Despliegue: NAV 1e18, heartbeat 7 días (testnet de la demo: Sepolia o Amoy) o 24 h (piloto) (REQ-ORACLE-006), desviación 50 bps.
+Constructor: `(admin, initialNav, heartbeat, maxDeviationBps)`; revierte con `ZeroNAV` o `InvalidConfig`. Despliegue: NAV 1e18, heartbeat 7 días (Amoy) o 24 h (piloto) (REQ-ORACLE-006), desviación 50 bps.
 
 ## 4. CollateralLendingPool (`CollateralLendingPool.sol`)
 

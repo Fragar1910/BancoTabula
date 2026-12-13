@@ -1,19 +1,5 @@
 # CHANGELOG · especificaciones Banco Tabula
 
-## v1.3.0 — 2026-12-13 (adaptativo)
-
-### Added
-- ADR-013: la demo pública se despliega en Ethereum Sepolia; Amoy y Anvil siguen soportadas; Polygon sigue siendo el objetivo
-
-### Changed
-- REQ-DEMO-002: redes permitidas para DemoOnboarding: 80002, 11155111, 31337 (CR-016)
-- REQ-WEB-005: + Sepolia; red on-chain según `deployed-addresses.json`; RPC por defecto operativos (CR-017)
-- REQ-ORACLE-006: 7 días en la testnet de la demo (CR-018)
-- REQ-NFR-DEP-001 y notas de REQ-NFR-CMP-003 y del glosario (CR-019)
-
-### Change Report
-Ver `changes/CHANGE-REPORT-2026-12-13-003.md`.
-
 ## v1.2.0 — 2026-12-13
 
 ### Deprecated

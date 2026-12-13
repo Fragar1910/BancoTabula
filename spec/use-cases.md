@@ -81,7 +81,7 @@
 - **Requisitos:** REQ-OPS-001, REQ-TOKEN-005, REQ-NFR-CMP-002
 
 ## UC-012 Demo on-chain para visitantes
-- **Actor:** Visitante con billetera (Sepolia, Amoy o Anvil, según `deployed-addresses.json`; ADR-013)
+- **Actor:** Visitante con billetera (Amoy o Anvil)
 - **Precondición:** contratos desplegados (direcciones distintas de cero), billetera con gas (POL) en la red de los contratos y web publicada (REQ-WEB-006).
 - **Flujo principal:** 1. Conecta la billetera (RainbowKit). 2. Alta exprés (`DemoOnboarding.onboard`). 3. Grifo de EURd. 4. Aportar (con `approve` previo si hace falta, REQ-WEB-009) → disponer → devolver todo (con `approve` de EURd) → retirar. 5. La web refresca `positionOf`, los saldos y el NAV cada 8 s; cada transacción queda en el historial con enlace al explorador (REQ-WEB-008).
 - **Alternativos:** A1. Contratos no desplegados → la pestaña muestra instrucciones de despliegue (REQ-WEB-010). A2. Red distinta → la web ofrece cambiar de red (REQ-WEB-010). A3. Firma rechazada o transacción revertida → toast de error y registro en el historial. A4. Sin POL → enlace al faucet de Polygon. A5. Grifo en cooldown → `FaucetCooldown` (REQ-DEMO-005). A6. Visitante ya dado de alta → `AlreadyOnboarded`. A7. Tras el alta y antes de aportar, HF = 0 por la comisión de apertura (REQ-FEE-007; F-01).

@@ -96,8 +96,7 @@
 - **[RECONCILED 2026-12-13] DIV-004 (B, la spec gana):** el código reiniciaba `updatedAt`. **Resuelto** por TASK-DEF-001 (commit `c6bef76`, test `test_ResumeDoesNotRefreshStaleNAV`); REQ-ORACLE-010 deprecado (CHG-2026-12-13-002, CR-014).
 
 ### REQ-ORACLE-006: Heartbeat por entorno [IMPORTED]
-> THE deployment SHALL configure `heartbeat` as 24 h in the pilot and as 7 days on the demo testnet (Sepolia or Amoy), and THE web SHALL present the value that applies to each environment.
-- **[CHG-2026-12-13-003]** CR-018 (MODIFY, adaptativo): «Amoy» → «demo testnet» (ADR-013).
+> THE deployment SHALL configure `heartbeat` as 24 h in the pilot and as 7 days on Amoy, and THE web SHALL present the value that applies to each environment.
 - **Source:** SPEC.md:L46, L130 · **Priority:** Medium
 - **[RECONCILED 2026-12-13] DIV-008 (B, la spec gana):** la landing muestra «24 h» como valor programado en los contratos. Defecto **TASK-DEF-003**.
 
@@ -285,9 +284,8 @@ Then los parámetros nuevos rigen desde ese instante
 - **[CHG-2026-12-13-001]** CR-010 (MODIFY, AUDIT AMB-004): antes decía «per day». Alineado con REQ-DEMO-005 y `contracts.md` §5.
 
 ### REQ-DEMO-002: Alta exprés del visitante [IMPORTED]
-> WHEN a visitor requests express onboarding THE DemoOnboarding contract SHALL prepare the visitor's address so it can run the credit flow, and SHALL be deployed only on the demo testnets: Polygon Amoy (80002), Ethereum Sepolia (11155111) and Anvil (31337).
+> WHEN a visitor requests express onboarding THE DemoOnboarding contract SHALL prepare the visitor's address so it can run the credit flow, and SHALL be deployed only on testnets.
 - **Source:** SPEC.md:L31, L61 · **Priority:** Medium
-- **[CHG-2026-12-13-003]** CR-016 (MODIFY, adaptativo): se añade Sepolia a las redes permitidas (ADR-013).
 - **Note:** SPEC.md no detalla qué concede el alta (identidad, línea, BTMF).
 - **Resuelto (reverse-engineer, G-05):** ver REQ-DEMO-003 y `DemoOnboarding.sol:22-72`.
 - **[RECONCILED 2026-12-13] DIV-011 (B, la spec gana):** ni `Deploy.s.sol` ni el contrato comprueban `block.chainid`. Defecto **TASK-DEF-004** (prioridad High).
@@ -314,9 +312,8 @@ Then los parámetros nuevos rigen desde ese instante
 - **Source:** SPEC.md:L101 · **Priority:** Medium
 
 ### REQ-WEB-005: Billeteras y redes [IMPORTED]
-> THE web SHALL connect wallets through RainbowKit, SHALL support Ethereum Sepolia (11155111), Polygon Amoy (80002) and Anvil (31337), and SHALL operate on-chain on the network recorded in `deployed-addresses.json`, using working public RPC endpoints by default.
+> THE web SHALL connect wallets through RainbowKit and SHALL support Polygon Amoy (80002) and Anvil (31337).
 - **Source:** SPEC.md:L98, L102 · **Priority:** High
-- **[CHG-2026-12-13-003]** CR-017 (MODIFY, adaptativo): + Sepolia; RPC por defecto de Amoy sustituido (el anterior ya no resuelve) (ADR-013).
 
 ### REQ-WEB-006: Publicación [IMPORTED]
 > THE web SHALL be publicly deployed on Vercel (root directory `web`) for the presentation on 15/12/2026.
@@ -342,7 +339,7 @@ Los escenarios de calidad y los criterios de verificación están en `spec/nfr.m
 | REQ-NFR-CMP-003 | THE system SHALL operate on a public network with restricted access controlled by the bank (no consortium). | SPEC.md:L19 | High | active |
 | REQ-NFR-LIQ-001 | THE bank SHALL act as liquidator of last resort, with LTV 80/85 and close factor 50 % absorbing weekend NAV moves. | SPEC.md:L119 | High | active |
 | REQ-NFR-AVL-001 | THE credit flow SHALL be available 24/7 and complete within minutes. | SPEC.md:L8-10 | High | active |
-| REQ-NFR-DEP-001 | THE deployment SHALL be reproducible following §9 (env, tests, deploy script, ABI export, Vercel, NAV refresh) on the demo testnet selected in ADR-013. *(CR-019)* | SPEC.md:L123-130 | Medium | active |
+| REQ-NFR-DEP-001 | THE deployment SHALL be reproducible following §9 (env, tests, deploy script, ABI export, Vercel, NAV refresh). | SPEC.md:L123-130 | Medium | active |
 
 ---
 
