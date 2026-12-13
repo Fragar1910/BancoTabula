@@ -88,9 +88,16 @@ Liquidez en EUR (EURd en Amoy, EURe en mainnet) que aporta `LENDER_ROLE`, la dir
 | INV-001 | Nadie sin KYC vigente puede recibir BTMF, abrir línea, aportar ni disponer. | REQ-KYC-002, REQ-TOKEN-001, REQ-CREDIT-001, REQ-CREDIT-002 | L75 |
 | INV-002 | Tras cualquier `borrow`, `debt + feesOwed ≤ 80 %` del valor del colateral (fuzz, 256 ejecuciones). | REQ-CREDIT-004 | L76 |
 | INV-003 | No se presta, ni se retira colateral **mientras la posición tenga obligaciones**, con el NAV caducado o el oráculo suspendido. Sin obligaciones, la retirada no depende del oráculo. *(AUDIT CON-001)* | REQ-CREDIT-006, REQ-ORACLE-002, REQ-ORACLE-004 | L77 |
-| INV-004 | Una posición sana (HF ≥ 1) no se puede liquidar. Tras liquidar el 50 % **con una caída moderada del NAV**, vuelve a estar sana; con caídas profundas se requieren liquidaciones sucesivas y puede quedar deuda incobrable. *(RECONCILED DIV-002 · CR-001)* | REQ-LIQ-002, REQ-LIQ-005, REQ-LIQ-007 | L78 |
+| INV-004 | (a) Una posición con HF ≥ 1 no se puede liquidar. (b) Si se liquida una posición con **HF_pre ≥ h\* = (1 − closeFactor) + liquidationThreshold · closeFactor · (1 + liquidationBonus)** (= 0,9335 con los parámetros del piloto, lo que equivale a una caída del NAV ≤ 12,1 % desde LTV 80 %), entonces HF_post ≥ 1. (c) Si HF_pre < h\*, una sola liquidación no restaura la salud: se requieren liquidaciones sucesivas y puede quedar deuda incobrable. *(RECONCILED DIV-002 · AUDIT AMB-001 · CR-001)* | REQ-LIQ-002, REQ-LIQ-005, REQ-LIQ-007 | L78 |
 | INV-005 | El ejemplo del Word (colateral 10 M€, línea 5 M€, uso medio 2 M€, un año) produce exactamente 45 000 € de ingreso para el banco. | REQ-FEE-001…004 | L79 |
 | INV-006 | La pausa del pool bloquea aportaciones, préstamos y retiradas de colateral, pero no devoluciones ni liquidaciones. *(RECONCILED DIV-003)* | REQ-OPS-001, REQ-OPS-003, REQ-LIQ-008 | L80 |
+
+### Derivación de h\* (INV-004)
+
+Sean V el valor del colateral, D las obligaciones, t el umbral, c el close factor y b el bonus. Liquidar paga c·D y retira c·D·(1+b) de valor:
+HF_post = t·(V − c·D·(1+b)) / ((1−c)·D) ≥ 1 ⇔ t·V/D ≥ (1−c) + t·c·(1+b) ⇔ HF_pre ≥ h\*.
+Con t = 0,85, c = 0,5 y b = 0,02: h\* = 0,5 + 0,4335 = **0,9335**. Una posición al 80 % de LTV tiene HF = 1,0625, así que h\* se alcanza con una caída del NAV del 1 − 0,9335/1,0625 = **12,1 %**; es liquidable a partir del 5,9 %.
+Comprobación: `test_LiquidationAfterNAVDrop` (−8 %): HF_pre = 0,9775 ≥ h\* → HF_post ≈ 1,088. Supuestos: el colateral no se agota (se cumple si HF_pre ≥ t·c·(1+b) = 0,4335) y se ignora el redondeo.
 
 ## 4. Roles (SPEC.md:L82-94)
 
