@@ -27,6 +27,20 @@ contract NAVOracleTest is BaseTest {
         oracle.getNAV();
     }
 
+    /// @notice REQ-ORACLE-005 · TASK-DEF-001: reanudar no revalida un NAV caducado.
+    function test_ResumeDoesNotRefreshStaleNAV() public {
+        _publishNAV(0.99e18); // −1 % → cortacircuitos
+        vm.warp(block.timestamp + 1 days + 1); // además, caducado
+        vm.prank(bank);
+        oracle.resume();
+        (,, bool suspended) = oracle.latestNAV();
+        assertFalse(suspended);
+        vm.expectRevert(); // StaleNAV: hace falta un NAV nuevo
+        oracle.getNAV();
+        _publishNAV(0.99e18);
+        assertEq(oracle.getNAV(), 0.99e18);
+    }
+
     function test_RevertWhen_NotPublisher() public {
         vm.prank(client);
         vm.expectRevert();

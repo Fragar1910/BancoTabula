@@ -8,7 +8,7 @@
 
 ## TASK-DEF-001: `resume()` no debe revalidar un NAV caducado
 
-- [ ] **Status:** Pending
+- [x] **Status:** Completed (2026-12-13) · forge test 31/31
 - **Origen:** DIV-004 (BUG_OR_DEFECT, decisión B: la spec gana) · F-04 · IR-06
 - **Refs:** REQ-ORACLE-005, REQ-ORACLE-002, REQ-ORACLE-010 (comportamiento defectuoso actual)
 - **Prioridad:** High

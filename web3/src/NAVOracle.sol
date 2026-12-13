@@ -60,9 +60,9 @@ contract NAVOracle is AccessControl, INAVOracle {
     }
 
     /// @notice El guardián revisa el salto (p. ej. evento de crédito real en la cartera) y reanuda.
+    /// @dev No toca `updatedAt`: un NAV caducado sigue caducado hasta un nuevo `updateNAV` (REQ-ORACLE-005).
     function resume() external onlyRole(GUARDIAN_ROLE) {
         suspended = false;
-        updatedAt = uint64(block.timestamp);
         emit OracleResumed(nav, msg.sender);
     }
 
