@@ -59,7 +59,8 @@
 ### REQ-TOKEN-004: Transferencia forzosa (ejecución de la prenda) [IMPORTED]
 > WHEN an account with `AGENT_ROLE` calls `forcedTransfer` THE token SHALL move the shares between the given addresses without the holder's signature.
 - **Source:** SPEC.md:L57, L121 · **Priority:** High
-- **Note:** SPEC.md no dice si `forcedTransfer` ignora la congelación o la pausa. Queda pendiente de `reverse-engineer`.
+- **Note:** SPEC.md no dice si `forcedTransfer` ignora la congelación o la pausa.
+- **Resuelto (reverse-engineer, G-03):** ignora la pausa, la congelación y la verificación del origen; el destino debe estar verificado. Ver REQ-TOKEN-007 y `MMFShareToken.sol:67-74`.
 
 ### REQ-TOKEN-005: Pausa del token [IMPORTED]
 > WHILE the token is paused THE token SHALL reject transfers.
@@ -132,7 +133,8 @@
 ### REQ-CREDIT-008: Retirada de colateral [IMPORTED]
 > WHEN a verified borrower calls `withdrawCollateral` THE pool SHALL return the requested shares, subject to REQ-CREDIT-006.
 - **Source:** SPEC.md:L77 · estados-posicion.mmd · **Priority:** Critical
-- **Note:** SPEC.md no indica si la retirada debe mantener el LTV ≤ 80 %. Queda pendiente de `reverse-engineer`.
+- **Note:** SPEC.md no indica si la retirada debe mantener el LTV ≤ 80 %.
+- **Resuelto (reverse-engineer, G-01):** sí. Ver REQ-CREDIT-011 y `CollateralLendingPool.sol:236-240`.
 
 ### REQ-CREDIT-009: Liquidez del pool [IMPORTED]
 > THE pool SHALL allow only accounts with `LENDER_ROLE` to supply and withdraw euro liquidity.
@@ -213,7 +215,8 @@
 ### REQ-OPS-001: Pausa de emergencia del pool [IMPORTED]
 > WHILE the pool is paused by an account with `GUARDIAN_ROLE` THE pool SHALL reject `borrow` and `withdrawCollateral` and SHALL keep accepting `repay`.
 - **Source:** SPEC.md:L80, L88, L120 · **Priority:** Critical
-- **Note:** SPEC.md no dice si la pausa bloquea `depositCollateral`. Queda pendiente de `reverse-engineer` y `reconcile`.
+- **Note:** SPEC.md no dice si la pausa bloquea `depositCollateral`.
+- **Resuelto (reverse-engineer, G-02):** sí lo bloquea; `liquidate`, `setCreditLine` y la liquidez no se bloquean. Ver REQ-OPS-003 y REQ-LIQ-008.
 
 ### REQ-OPS-002: Separación de roles [IMPORTED]
 > THE contracts SHALL enforce the seven roles of §5.3 (`AGENT`, `PUBLISHER`, `GUARDIAN`, `CREDIT`, `RISK`, `LENDER`, `LIQUIDATOR`) through OpenZeppelin AccessControl.
@@ -230,7 +233,8 @@
 ### REQ-DEMO-002: Alta exprés del visitante [IMPORTED]
 > WHEN a visitor requests express onboarding THE DemoOnboarding contract SHALL prepare the visitor's address so it can run the credit flow, and SHALL be deployed only on testnets.
 - **Source:** SPEC.md:L31, L61 · **Priority:** Medium
-- **Note:** SPEC.md no detalla qué concede el alta (identidad, línea, BTMF). Queda pendiente de `reverse-engineer`.
+- **Note:** SPEC.md no detalla qué concede el alta (identidad, línea, BTMF).
+- **Resuelto (reverse-engineer, G-05):** ver REQ-DEMO-003 y `DemoOnboarding.sol:22-72`.
 
 ---
 
@@ -296,20 +300,146 @@ Los escenarios de calidad y los criterios de verificación están en `spec/nfr.m
 
 ---
 
+## 13. Requisitos derivados del código (reverse-engineer, 2026-12-13)
+
+> Marcas: `[INFERRED]` significa comportamiento observable en el código que SPEC.md no menciona; `[IMPLICIT-RULE]` significa regla de negocio codificada en un condicional sin documentar. Las dos **requieren validación** del responsable del producto.
+> ⚠ indica que el comportamiento está identificado como riesgo en `findings/FINDINGS-REPORT.md`: se documenta **lo que hace el código**, no lo que debería hacer.
+
+### Identidad
+| ID | Requisito (EARS) | Marca | Ref. código | Prio. |
+|---|---|---|---|---|
+| REQ-KYC-004 | IF `expiresAt ≤ now` or `account = 0x0` THEN `registerIdentity` SHALL revert (`InvalidExpiry` / `ZeroAddress`). | INFERRED | `IdentityRegistry.sol:30-31` | Medium |
+| REQ-KYC-005 | THE deployment SHALL register the pool, the admin and the treasury as infrastructure identities (investorType 9) valid for 365 days. ⚠ IR-03 | IMPLICIT-RULE | `Deploy.s.sol:74-77` | High |
+| REQ-KYC-006 | THE IdentityRegistry SHALL store country and investorType without any contract enforcing rules on them. | IMPLICIT-RULE | `IdentityRegistry.sol:32` | Low |
+
+### Token
+| ID | Requisito (EARS) | Marca | Ref. código | Prio. |
+|---|---|---|---|---|
+| REQ-TOKEN-007 | WHEN an ordinary transfer occurs THE token SHALL require both parties not frozen and both verified; WHEN `forcedTransfer` is used THE token SHALL only require the receiver to be verified (bypassing pause and freeze). | IMPLICIT-RULE | `MMFShareToken.sol:67-74,95-105` | High |
+| REQ-TOKEN-008 | WHILE the token is paused `mint` and `burn` SHALL still succeed; `burn` SHALL succeed regardless of freeze or verification of the holder. | IMPLICIT-RULE | `MMFShareToken.sol:95-98` | Low |
+| REQ-TOKEN-009 | THE token SHALL let `DEFAULT_ADMIN_ROLE` replace the IdentityRegistry (`setIdentityRegistry`, non-zero). | INFERRED | `MMFShareToken.sol:45-49` | Low |
+
+### Oráculo
+| ID | Requisito (EARS) | Marca | Ref. código | Prio. |
+|---|---|---|---|---|
+| REQ-ORACLE-007 | WHEN an account with `GUARDIAN_ROLE` calls `suspend()` THE NAVOracle SHALL enter the suspended state (no event emitted). | INFERRED | `NAVOracle.sol:70-72` | Medium |
+| REQ-ORACLE-008 | THE NAVOracle SHALL let `DEFAULT_ADMIN_ROLE` change `heartbeat` (> 0) and `maxDeviationBps` (1…10 000). | INFERRED | `NAVOracle.sol:74-79` | Medium |
+| REQ-ORACLE-009 | WHEN the circuit breaker trips THE NAVOracle SHALL still store the jumped NAV as the current value. | IMPLICIT-RULE | `NAVOracle.sol:53-59` | Medium |
+| REQ-ORACLE-010 | WHEN `resume()` is called THE NAVOracle SHALL reset `updatedAt` to now, so a previously stale NAV becomes valid again. ⚠ IR-06 | IMPLICIT-RULE | `NAVOracle.sol:63-67` | High |
+| REQ-ORACLE-011 | THE NAVOracle SHALL expose `latestNAV()` returning (nav, updatedAt, suspended) without validation, for dashboards. | INFERRED | `NAVOracle.sol:89-91` | Low |
+| REQ-ORACLE-012 | IF `newNav = 0` (or `initialNav = 0`) THEN THE NAVOracle SHALL revert (`ZeroNAV`). | INFERRED | `NAVOracle.sol:35,49` | Medium |
+
+### Crédito
+| ID | Requisito (EARS) | Marca | Ref. código | Prio. |
+|---|---|---|---|---|
+| REQ-CREDIT-011 | WHEN `withdrawCollateral` leaves obligations > 0 THE pool SHALL reject it IF obligations > remaining collateral × NAV × `ltvBps`. | IMPLICIT-RULE | `CollateralLendingPool.sol:236-240` | Critical |
+| REQ-CREDIT-012 | IF `amount` exceeds the pool's EUR balance THEN `borrow` SHALL revert (`InsufficientLiquidity`). | IMPLICIT-RULE | `CollateralLendingPool.sol:215-216` | High |
+| REQ-CREDIT-013 | THE pool SHALL allow any account to `repay` on behalf of a borrower, and SHALL interpret `type(uint256).max` as "everything owed". | IMPLICIT-RULE | `CollateralLendingPool.sol:223-228,370-371` | Medium |
+| REQ-CREDIT-014 | IF an amount of 0 is passed to deposit, borrow, repay, withdraw, supply or liquidate THEN THE pool SHALL revert (`ZeroAmount`). | INFERRED | `CollateralLendingPool.sol:158,197,208,225,231,266` | Low |
+| REQ-CREDIT-015 | THE pool SHALL let `DEFAULT_ADMIN_ROLE` change `treasury` (non-zero). | INFERRED | `CollateralLendingPool.sol:151-155` | Medium |
+| REQ-CREDIT-016 | THE pool SHALL expose `positionOf(user)` including pending accrual, `maxBorrow`, health factor and `availableToBorrow = min(LTV headroom, line headroom, pool liquidity)`, valued at `latestNAV`. | INFERRED | `CollateralLendingPool.sol:294-312` | High |
+| REQ-CREDIT-017 | THE pool SHALL expose `utilizationBps = totalDebt / (totalDebt + cash)` and the cumulative totals of interest, origination and custody fees. | INFERRED | `CollateralLendingPool.sol:73-77,332-336` | Low |
+| REQ-CREDIT-018 | WHEN `setCreditLine` lowers the limit (even below current debt) THE pool SHALL accept it without charging a fee; a later increase SHALL be charged again on the increase. | IMPLICIT-RULE | `CollateralLendingPool.sol:176-181` | Low |
+| REQ-CREDIT-019 | WHILE a borrower is not verified (expired or removed) THE pool SHALL reject deposit, borrow and withdraw, and SHALL keep accepting repay and liquidation; the collateral stays locked. ⚠ IR-02 | IMPLICIT-RULE | `CollateralLendingPool.sol:107-110` · `MMFShareToken.sol:96` | High |
+
+### Comisiones
+| ID | Requisito (EARS) | Marca | Ref. código | Prio. |
+|---|---|---|---|---|
+| REQ-FEE-005 | WHEN any operation touches a position THE pool SHALL accrue pending interest into `debt` (so later interest is computed on it: per-interaction capitalisation). | IMPLICIT-RULE | `CollateralLendingPool.sol:340-353` | Medium |
+| REQ-FEE-006 | THE pool SHALL value collateral for custody accrual with `latestNAV()` (unvalidated), even while the oracle is stale or suspended. ⚠ IR-05 | IMPLICIT-RULE | `CollateralLendingPool.sol:343,363` | Medium |
+| REQ-FEE-007 | THE origination fee SHALL count towards obligations immediately, so a position with a line and no collateral has HF = 0. ⚠ IR-01 | IMPLICIT-RULE | `CollateralLendingPool.sol:178,389-393` | Medium |
+
+### Liquidación
+| ID | Requisito (EARS) | Marca | Ref. código | Prio. |
+|---|---|---|---|---|
+| REQ-LIQ-006 | IF the NAV is stale or the oracle suspended THEN `liquidate` SHALL revert. | IMPLICIT-RULE | `CollateralLendingPool.sol:259` | High |
+| REQ-LIQ-007 | WHEN a liquidation exhausts the collateral while obligations remain THE pool SHALL emit `BadDebt` and SHALL keep the remaining debt on the position. | IMPLICIT-RULE | `CollateralLendingPool.sol:270,276` | Medium |
+| REQ-LIQ-008 | WHILE the pool is paused `liquidate` SHALL remain available. | IMPLICIT-RULE | `CollateralLendingPool.sol:251-255` | High |
+| REQ-LIQ-009 | THE seized collateral SHALL be capped at the position's collateral, and the bonus SHALL apply to the whole amount paid (fees + debt). | IMPLICIT-RULE | `CollateralLendingPool.sol:268-270` | Medium |
+
+### Riesgo y operación
+| ID | Requisito (EARS) | Marca | Ref. código | Prio. |
+|---|---|---|---|---|
+| REQ-RISK-005 | IF `ltvBps = 0` or `liquidationBonusBps > 1 000` or `closeFactorBps ∉ [1 000, 10 000]` THEN THE pool SHALL reject `RiskParams`. | IMPLICIT-RULE | `CollateralLendingPool.sol:398-399` | Medium |
+| REQ-OPS-003 | WHILE the pool is paused `depositCollateral` SHALL revert. | IMPLICIT-RULE | `CollateralLendingPool.sol:196` | High |
+| REQ-OPS-004 | THE token SHALL be paused and unpaused by `AGENT_ROLE` (the token has no `GUARDIAN_ROLE`). | IMPLICIT-RULE | `MMFShareToken.sol:76-82` | Medium |
+| REQ-OPS-005 | THE deployment SHALL grant every role of every contract to the single deployer key. ⚠ IR-20 | IMPLICIT-RULE | constructores · `Deploy.s.sol:46-56` | High |
+
+### Demo
+| ID | Requisito (EARS) | Marca | Ref. código | Prio. |
+|---|---|---|---|---|
+| REQ-DEMO-003 | WHEN a not-yet-onboarded visitor calls `onboard()` while enabled THE DemoOnboarding SHALL register a 30-day KYC (ES, professional), mint 10 000 BTMF and 500 EURd, and set a 5 000 EURd credit line; a second call SHALL revert. | INFERRED | `DemoOnboarding.sol:22-27,59-72` | Medium |
+| REQ-DEMO-004 | THE DemoOnboarding admin SHALL be able to disable or enable onboarding. | INFERRED | `DemoOnboarding.sol:74-77` | Low |
+| REQ-DEMO-005 | THE faucet SHALL mint 1 000 EURd per call and SHALL reject calls within 24 h of the caller's previous call (`FaucetCooldown`). | INFERRED | `EuroStablecoinMock.sol:13-14,29-34` | Low |
+
+### Web
+| ID | Requisito (EARS) | Marca | Ref. código | Prio. |
+|---|---|---|---|---|
+| REQ-WEB-007 | THE web SHALL offer a stress comparison of the same loan against bitcoin collateral (orientative Aave-like parameters) and MMF collateral (pilot parameters, sensitivity 1/50), with drop presets. | INFERRED | `components/demo/StressCompare.tsx` | Medium |
+| REQ-WEB-008 | THE web SHALL record the last 30 transactions per browser (localStorage) with links to the block explorer, and notify each transaction with a toast. | INFERRED | `hooks/useTx.ts`, `TxHistory.tsx` | Low |
+| REQ-WEB-009 | WHEN the allowance is insufficient THE web SHALL request `approve(max)` before `depositCollateral` or `repay`. | INFERRED | `OnchainDemo.tsx:86-101` | Medium |
+| REQ-WEB-010 | IF contracts are not deployed (zero address) THEN the on-chain tab SHALL show deployment instructions; IF the wallet is on another network THEN it SHALL offer to switch. | INFERRED | `OnchainDemo.tsx:45-78`, `config/contracts.ts:17` | Medium |
+| REQ-WEB-011 | THE automatic demo SHALL run the 8 guided steps every 2,5 s, and an optional liquidation scenario SHALL be available outside the main path. | INFERRED | `SimulatedDemo.tsx:17-34,63-75` | Medium |
+
+### No funcionales
+| ID | Requisito (EARS) | Marca | Ref. código | Prio. |
+|---|---|---|---|---|
+| REQ-NFR-OBS-001 | THE contracts SHALL emit an event for every state change (except `NAVOracle.suspend` and `DemoOnboarding.setEnabled`). | INFERRED | todos | Medium |
+| REQ-NFR-SEC-006 | THE contracts SHALL use custom errors with parameters, and SafeERC20 for every token movement in the pool. | INFERRED | `CollateralLendingPool.sol:25,97-105` | Low |
+
+---
+
+## 14. Trazabilidad de los requisitos importados al código
+
+| REQ | Código |
+|---|---|
+| REQ-KYC-001…003 | `IdentityRegistry.sol:26-46` |
+| REQ-TOKEN-001…006 | `MMFShareToken.sol:52-105` |
+| REQ-ORACLE-001…005 | `NAVOracle.sol:48-86` |
+| REQ-ORACLE-006 | `Deploy.s.sol:49`, `anvil-local.sh` (`NAV_HEARTBEAT=604800`) |
+| REQ-CREDIT-001 | `CollateralLendingPool.sol:171-184` |
+| REQ-CREDIT-002 | `CollateralLendingPool.sol:196-205` |
+| REQ-CREDIT-003 | `CollateralLendingPool.sol:385-387` |
+| REQ-CREDIT-004/005 | `CollateralLendingPool.sol:207-221` |
+| REQ-CREDIT-006 | `NAVOracle.sol:82-86` (vía `getNAV` en `:213,238`) |
+| REQ-CREDIT-007 | `CollateralLendingPool.sol:368-383` |
+| REQ-CREDIT-008 | `CollateralLendingPool.sol:230-245` |
+| REQ-CREDIT-009 | `CollateralLendingPool.sol:157-168` |
+| REQ-CREDIT-010 | no hay restricción horaria en el código (cumple por ausencia) |
+| REQ-FEE-001/002 | `CollateralLendingPool.sol:340-365` |
+| REQ-FEE-003 | `CollateralLendingPool.sol:176-180` |
+| REQ-FEE-004 | `CollateralLendingPool.sol:372-380` |
+| REQ-LIQ-001 | `CollateralLendingPool.sol:389-394` |
+| REQ-LIQ-002…004 | `CollateralLendingPool.sol:251-277` |
+| REQ-LIQ-005 | **no lo garantiza el código** (IR-13): solo lo cumple el escenario de test |
+| REQ-RISK-001…003 | `CollateralLendingPool.sol:143-149,396-413` |
+| REQ-RISK-004 | `Deploy.s.sol:39-40,64-69` |
+| REQ-OPS-001 | `CollateralLendingPool.sol:186-192` + `whenNotPaused` |
+| REQ-OPS-002 | roles declarados en los 4 contratos (separados en código, **no en el despliegue**: REQ-OPS-005) |
+| REQ-DEMO-001 | `EuroStablecoinMock.sol:29-34` |
+| REQ-DEMO-002 | `DemoOnboarding.sol` |
+| REQ-WEB-001 | `app/page.tsx`, `app/demo/page.tsx`, `app/arquitectura/page.tsx` |
+| REQ-WEB-002 | `lib/simulator.ts`, `SimulatedDemo.tsx` (con deriva SD-01…07) |
+| REQ-WEB-003/004 | `OnchainDemo.tsx:28-43,86-144` |
+| REQ-WEB-005 | `lib/wagmi.ts` |
+| REQ-WEB-006 | `vercel.json` (pendiente de desplegar) |
+
+---
+
 ## Resumen
 
-| Grupo | Nº | Critical | High | Medium |
-|---|---|---|---|---|
-| KYC | 3 | 2 | 1 | 0 |
-| TOKEN | 6 | 1 | 4 | 1 |
-| ORACLE | 6 | 4 | 1 | 1 |
-| CREDIT | 10 | 7 | 2 | 1 |
-| FEE | 4 | 1 | 3 | 0 |
-| LIQ | 5 | 2 | 3 | 0 |
-| RISK | 4 | 2 | 2 | 0 |
-| OPS | 2 | 1 | 1 | 0 |
-| DEMO | 2 | 0 | 0 | 2 |
-| WEB | 6 | 0 | 5 | 1 |
-| **Funcionales** | **48** | **20** | **22** | **6** |
-| NFR | 11 | 4 | 6 | 1 |
-| Roadmap (planned) | 7 | — | — | — |
+| Grupo | Importados | Inferidos | Total | Critical | High | Medium | Low |
+|---|---|---|---|---|---|---|---|
+| KYC | 3 | 3 | 6 | 2 | 2 | 1 | 1 |
+| TOKEN | 6 | 3 | 9 | 1 | 5 | 1 | 2 |
+| ORACLE | 6 | 6 | 12 | 4 | 2 | 5 | 1 |
+| CREDIT | 10 | 9 | 19 | 8 | 5 | 3 | 3 |
+| FEE | 4 | 3 | 7 | 1 | 3 | 3 | 0 |
+| LIQ | 5 | 4 | 9 | 2 | 5 | 2 | 0 |
+| RISK | 4 | 1 | 5 | 2 | 2 | 1 | 0 |
+| OPS | 2 | 3 | 5 | 1 | 3 | 1 | 0 |
+| DEMO | 2 | 3 | 5 | 0 | 0 | 3 | 2 |
+| WEB | 6 | 5 | 11 | 0 | 5 | 5 | 1 |
+| **Funcionales** | **48** | **40** | **88** | **21** | **32** | **25** | **10** |
+| NFR | 11 | 2 | 13 | 4 | 6 | 2 | 1 |
+| Roadmap (planned) | 7 | 0 | 7 | — | — | — | — |

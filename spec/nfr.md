@@ -15,6 +15,8 @@
 | REQ-NFR-CMP-003 | Modelo de red | Red pública (Polygon) con acceso restringido por whitelist, sin consorcio | Arquitectura | active |
 | REQ-NFR-LIQ-001 | Riesgo de liquidez | Caída del NAV el fin de semana → el banco liquida el 50 % con bonus del 2 % y la posición vuelve a estar sana | Tests de INV-004 | active |
 | REQ-NFR-AVL-001 | Disponibilidad | Petición de crédito un viernes a las 19:00 → préstamo recibido en minutos | Demo on-chain (WF-001) | active |
+| REQ-NFR-OBS-001 | Observabilidad | Mutación de estado → evento on-chain (excepto `suspend` y `setEnabled`) | Revisión de `spec/contracts.md` | active [INFERRED] |
+| REQ-NFR-SEC-006 | Seguridad (contratos) | Movimiento de tokens en el pool → SafeERC20; error con parámetros | Revisión de código | active [INFERRED] |
 | REQ-NFR-DEP-001 | Desplegabilidad | Clon limpio → seguir §9 deja la web en Vercel con las direcciones de Amoy | Ejecución de los 6 pasos de SPEC.md §9 | active |
 
 ## Controles de riesgo (SPEC.md §8)

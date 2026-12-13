@@ -2,22 +2,22 @@
   "sddVersion": "2.4.1",
   "hooksVersion": 2,
   "currentStage": "spec-auditor",
-  "lastUpdated": "2026-12-13T11:35:45Z",
+  "lastUpdated": "2026-12-13T12:45:39Z",
   "stages": {
     "requirements-engineer": {
       "status": "done",
-      "outputHash": "0ac06d8b0df559d1",
-      "lastRun": "2026-12-13T11:35:45Z",
+      "outputHash": "ca2b8d765aa968e7",
+      "lastRun": "2026-12-13T12:45:39Z",
       "staleReason": null,
-      "source": "import (specs/SPEC.md)"
+      "source": "import + reverse-engineer"
     },
     "specifications-engineer": {
       "status": "done",
-      "outputHash": "680ea68f90c3bf45",
-      "lastRun": "2026-12-13T11:35:45Z",
+      "outputHash": "e95aed0dcd1ffcf2",
+      "lastRun": "2026-12-13T12:45:39Z",
       "staleReason": null,
-      "source": "import (specs/SPEC.md)",
-      "note": "parcial: falta spec/contracts.md (G-12), pendiente de reverse-engineer"
+      "source": "import + reverse-engineer",
+      "note": "completo: contracts.md y adr/ generados (G-12 cerrado)"
     },
     "spec-auditor": {
       "status": "pending",
@@ -26,22 +26,25 @@
       "staleReason": null
     },
     "test-planner": {
-      "status": "pending",
-      "outputHash": null,
-      "lastRun": null,
-      "staleReason": null
+      "status": "done",
+      "outputHash": "3b81198df5748495",
+      "lastRun": "2026-12-13T12:45:39Z",
+      "staleReason": null,
+      "source": "reverse-engineer"
     },
     "plan-architect": {
-      "status": "pending",
-      "outputHash": null,
-      "lastRun": null,
-      "staleReason": null
+      "status": "done",
+      "outputHash": "49ec7c444cbd8a73",
+      "lastRun": "2026-12-13T12:45:39Z",
+      "staleReason": null,
+      "source": "reverse-engineer"
     },
     "task-generator": {
-      "status": "pending",
-      "outputHash": null,
-      "lastRun": null,
-      "staleReason": null
+      "status": "done",
+      "outputHash": "e2b606c7b81c273d",
+      "lastRun": "2026-12-13T12:45:39Z",
+      "staleReason": null,
+      "source": "reverse-engineer (retroactivo)"
     },
     "task-implementer": {
       "status": "pending",
@@ -60,5 +63,12 @@
       "format": "markdown",
       "report": "import/IMPORT-REPORT.md"
     }
-  ]
+  ],
+  "reverseEngineer": {
+    "date": "2026-12-13T12:45:39Z",
+    "baseCommit": "1a62408",
+    "findings": "findings/FINDINGS-REPORT.md",
+    "inferredRequirements": 40,
+    "findingsCount": 28
+  }
 }

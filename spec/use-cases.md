@@ -1,13 +1,13 @@
 # Casos de uso · Banco Tabula
 
 > Generado por `sdd:import` el 2026-12-13 desde `specs/SPEC.md` §5-6 y `specs/diagramas/flujo-credito.mmd`. [IMPORTED]
-> Los flujos alternativos marcados con *(pendiente)* no aparecen en SPEC.md y los completará `reverse-engineer`.
+> Los flujos alternativos que estaban *(pendiente)* se han completado con `reverse-engineer` (2026-12-13) a partir del código; los errores corresponden a `spec/contracts.md`.
 
 ## UC-001 Registrar identidad (KYC/KYB)
 - **Actor:** Onboarding KYC (`AGENT_ROLE`)
 - **Precondición:** el cliente ha superado el KYB fuera de cadena.
 - **Flujo principal:** 1. El agente llama a `registerIdentity(empresa, país, tipo, caducidad)`. 2. El registro guarda la identidad. 3. `isVerified(empresa)` pasa a ser verdadero.
-- **Alternativos:** A1. El llamante no tiene `AGENT_ROLE` → se rechaza *(pendiente)*. A2. Baja con `removeIdentity` → la empresa deja de estar verificada (REQ-KYC-003).
+- **Alternativos:** A1. El llamante no tiene `AGENT_ROLE` → `AccessControlUnauthorizedAccount`. A1b. `expiresAt ≤ now` → `InvalidExpiry` (REQ-KYC-004). A2. Baja con `removeIdentity` → la empresa deja de estar verificada (REQ-KYC-003).
 - **Postcondición:** la empresa puede recibir BTMF y operar con el pool hasta la caducidad.
 - **Requisitos:** REQ-KYC-001, REQ-KYC-002, REQ-KYC-003 · **Origen:** flujo-credito.mmd paso 1
 
@@ -23,7 +23,7 @@
 - **Actor:** Tesorería de empresa
 - **Precondición:** la empresa está verificada, tiene línea y tiene saldo BTMF.
 - **Flujo principal:** 1. `approve(pool)` en BTMF. 2. `depositCollateral(10 M)`. 3. El pool comprueba `isVerified`. 4. `transferFrom(empresa → pool)`, y el token comprueba la whitelist.
-- **Alternativos:** A1. No verificada → se rechaza. A2. Pool en pausa → *(pendiente: SPEC.md no lo define)*.
+- **Alternativos:** A1. No verificada → se rechaza. A2. Pool en pausa → `EnforcedPause` (REQ-OPS-003, resuelve G-02).
 - **Postcondición:** la posición está en estado `Colateralizada`.
 - **Requisitos:** REQ-CREDIT-002, REQ-TOKEN-001, REQ-CREDIT-010 · **Origen:** flujo-credito.mmd pasos 3-7
 
@@ -31,7 +31,7 @@
 - **Actor:** Tesorería de empresa
 - **Precondición:** la posición está colateralizada y el NAV está vigente.
 - **Flujo principal:** 1. `borrow(2 M)`. 2. `getNAV()`. 3. Comprobación de `debt + feesOwed ≤ 80 %` del valor y `debt ≤ línea`. 4. Transferencia de EUR del pool a la empresa.
-- **Alternativos:** A1. NAV caducado o suspendido → revierte (INV-003). A2. Se supera el LTV → revierte. A3. Se supera la línea → revierte. A4. Pool en pausa → revierte (INV-006). A5. Liquidez insuficiente → *(pendiente)*.
+- **Alternativos:** A1. NAV caducado o suspendido → revierte (INV-003). A2. Se supera el LTV → revierte. A3. Se supera la línea → revierte. A4. Pool en pausa → revierte (INV-006). A5. Liquidez insuficiente → `InsufficientLiquidity` (REQ-CREDIT-012, resuelve G-06).
 - **Postcondición:** la posición está en estado `Endeudada` y se cumple INV-002.
 - **Requisitos:** REQ-CREDIT-003…006, REQ-OPS-001 · **Origen:** flujo-credito.mmd pasos 8-12
 
@@ -41,7 +41,7 @@
 - **Requisitos:** REQ-FEE-001, REQ-FEE-002 · **Origen:** flujo-credito.mmd (nota) · SPEC.md:L67-68
 
 ## UC-006 Devolver
-- **Actor:** Tesorería de empresa (o un tercero, *pendiente*)
+- **Actor:** Tesorería de empresa o cualquier tercero que pague por ella (REQ-CREDIT-013, resuelve G-09)
 - **Flujo principal:** 1. `repay(máx.)`. 2. Las comisiones van a treasury. 3. La deuda vuelve al pool.
 - **Alternativos:** A1. Pool en pausa → se acepta igualmente (INV-006).
 - **Postcondición:** con devolución total la posición vuelve a `Colateralizada`.
@@ -50,7 +50,7 @@
 ## UC-007 Retirar colateral
 - **Actor:** Tesorería de empresa
 - **Flujo principal:** 1. `withdrawCollateral(10 M)`. 2. El pool devuelve las participaciones BTMF.
-- **Alternativos:** A1. NAV caducado o suspendido → revierte. A2. Pool en pausa → revierte. A3. La retirada dejaría el LTV > 80 % → *(pendiente)*.
+- **Alternativos:** A1. NAV caducado o suspendido → revierte. A2. Pool en pausa → revierte. A3. La retirada dejaría el LTV > 80 % → `LTVExceeded` (REQ-CREDIT-011, resuelve G-01). A4. Cliente sin KYC vigente → `NotVerified`: el colateral queda bloqueado (REQ-CREDIT-019, IR-02).
 - **Postcondición:** la posición está en estado `ConLinea`.
 - **Requisitos:** REQ-CREDIT-006, REQ-CREDIT-008 · **Origen:** flujo-credito.mmd rama «Lunes»
 
@@ -58,7 +58,7 @@
 - **Actor:** Tesorería del banco (`LIQUIDATOR_ROLE`)
 - **Precondición:** HF < 1 (deuda > 85 % del valor).
 - **Flujo principal:** 1. `liquidate(empresa, importe ≤ 50 %)`. 2. El banco paga en EUR. 3. Recibe `pagado × 1,02 / NAV` en BTMF.
-- **Alternativos:** A1. HF ≥ 1 → revierte. A2. Sin rol → revierte. A3. Colateral insuficiente o deuda incobrable → *(pendiente)*.
+- **Alternativos:** A1. HF ≥ 1 → revierte. A2. Sin rol → revierte. A3. El colateral se agota → se emite `BadDebt` y la deuda restante sigue en la posición (REQ-LIQ-007, resuelve G-07). A4. Oráculo suspendido o caducado → revierte; antes hay que reanudar (REQ-LIQ-006).
 - **Postcondición:** HF ≥ 1 (INV-004).
 - **Requisitos:** REQ-LIQ-001…005 · **Origen:** flujo-credito.mmd rama `alt`
 
@@ -74,8 +74,8 @@
 - **Requisitos:** REQ-ORACLE-004, REQ-ORACLE-005 · **Origen:** flujo-credito.mmd
 
 ## UC-011 Pausa de emergencia
-- **Actor:** Riesgos (`GUARDIAN_ROLE`) en el pool; el agente en el token *(pendiente de confirmar qué rol pausa el token)*
-- **Flujo principal:** 1. `pause()`. 2. Quedan bloqueados `borrow` y `withdrawCollateral`, y las transferencias del token. 3. `repay` sigue disponible. 4. `unpause()`.
+- **Actor:** Riesgos (`GUARDIAN_ROLE`) en el pool; agente (`AGENT_ROLE`) en el token (REQ-OPS-004, resuelve G-04)
+- **Flujo principal:** 1. `pause()`. 2. Quedan bloqueados `depositCollateral`, `borrow` y `withdrawCollateral`, y las transferencias ordinarias del token. 3. `repay` y `liquidate` siguen disponibles; `mint`, `burn` y `forcedTransfer` del token también (REQ-LIQ-008, REQ-TOKEN-008). 4. `unpause()`.
 - **Requisitos:** REQ-OPS-001, REQ-TOKEN-005, REQ-NFR-CMP-002
 
 ## UC-012 Demo on-chain para visitantes
@@ -87,3 +87,12 @@
 - **Actor:** Presentador o visitante (sin billetera)
 - **Flujo principal:** 1. Abre `/demo`. 2. Pulsa «Demo automática». 3. El simulador reproduce el ciclo de crédito con las fórmulas del contrato.
 - **Requisitos:** REQ-WEB-001, REQ-WEB-002 · **Origen:** SPEC.md:L99-100
+
+## UC-014 Comparar el estrés bitcoin frente al monetario [INFERRED]
+- **Actor:** Presentador o visitante
+- **Flujo principal:** 1. Abre `/demo` (pestaña por defecto). 2. Elige la caída del mercado (preset o deslizador) y el LTV inicial. 3. La web compara el HF, la liquidación y la penalización con colateral bitcoin (parámetros orientativos tipo Aave) y con el monetario (parámetros del piloto, sensibilidad 1/50).
+- **Requisitos:** REQ-WEB-007 · **Código:** `web/src/components/demo/StressCompare.tsx`
+
+## UC-015 Gestión operativa del banco [INFERRED]
+- **Actores:** `LENDER_ROLE` (aporta y retira liquidez), `RISK_ROLE` (cambia RiskParams y FeeParams), `DEFAULT_ADMIN_ROLE` (`setTreasury`, `setConfig` del oráculo, `setIdentityRegistry`), `GUARDIAN_ROLE` (`suspend` manual del oráculo).
+- **Requisitos:** REQ-CREDIT-009/015, REQ-RISK-001…005, REQ-ORACLE-007/008, REQ-TOKEN-009 · **Código:** ver `spec/contracts.md` §4.1

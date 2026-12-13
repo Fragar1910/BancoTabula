@@ -1,7 +1,7 @@
 # Modelo de dominio · Banco Tabula
 
 > Generado por `sdd:import` el 2026-12-13 desde `specs/SPEC.md` v0.1 y `specs/diagramas/*.mmd`. [IMPORTED]
-> Solo se recogen los campos que nombra SPEC.md. Los campos internos (marcas de tiempo de devengo, eventos, errores) los completará `reverse-engineer`.
+> Completado por `reverse-engineer` (2026-12-13) con los campos del código (marcados `[INFERRED]`). Las firmas, eventos y errores están en `spec/contracts.md`.
 
 ## 1. Entidades
 
@@ -9,6 +9,7 @@
 | Campo | Tipo | Descripción | Origen |
 |---|---|---|---|
 | account | address | Dirección de la empresa o el visitante | SPEC.md:L56 |
+| verified | bool | Alta activa `[INFERRED]` | `IIdentityRegistry.sol:10` |
 | country | código de país | País del cliente (KYC/KYB) | SPEC.md:L56 |
 | investorType | enum | Tipo de inversor (profesional, etc.) | SPEC.md:L56 |
 | expiry | timestamp | Caducidad del KYC | SPEC.md:L56 |
@@ -39,16 +40,17 @@ Límite de crédito por prestatario, que fija `CREDIT_ROLE`. Su aumento devenga 
 | collateral | participaciones BTMF | Colateral en custodia del pool | SPEC.md:L65 |
 | debt | EUR | Principal más interés devengado | SPEC.md:L67 |
 | feesOwed | EUR | Comisiones de apertura y custodia pendientes | SPEC.md:L68 |
+| lastAccrual | uint64 | Marca del último devengo `[INFERRED]` | `CollateralLendingPool.sol:64` |
 
 Derivados: `collateralValue = collateral × nav`, `maxBorrow = collateralValue × ltvBps`, `obligations = debt + feesOwed`, `healthFactor = collateralValue × liquidationThresholdBps / obligations`. Estados: ver WF-002 en `spec/workflows.md`.
 
 ### ENT-006 RiskParams
 | Campo | Piloto | Límite | Origen |
 |---|---|---|---|
-| ltvBps | 8 000 | < liquidationThresholdBps | SPEC.md:L38, L49 |
+| ltvBps | 8 000 | > 0 y < liquidationThresholdBps | SPEC.md:L38, L49 |
 | liquidationThresholdBps | 8 500 | < 10 000; × (1 + bonus) < 10 000 | SPEC.md:L39, L49 |
-| liquidationBonusBps | 200 | ver fila anterior | SPEC.md:L40 |
-| closeFactorBps | 5 000 | no indicado | SPEC.md:L41 |
+| liquidationBonusBps | 200 | ≤ 1 000 `[IMPLICIT-RULE]` | SPEC.md:L40 · `CollateralLendingPool.sol:399` |
+| closeFactorBps | 5 000 | 1 000…10 000 `[IMPLICIT-RULE]` | SPEC.md:L41 · `CollateralLendingPool.sol:399` |
 
 ### ENT-007 FeeParams
 | Campo | Piloto | Límite | Origen |
@@ -60,6 +62,10 @@ Derivados: `collateralValue = collateral × nav`, `maxBorrow = collateralValue �
 
 ### ENT-008 Pool
 Liquidez en EUR (EURd en Amoy, EURe en mainnet) que aporta `LENDER_ROLE`, la dirección `treasury` que recibe las comisiones y el estado `paused`. Origen: SPEC.md:L59, L71, L91.
+`[INFERRED]` Totales: `totalCollateral`, `totalDebt` (incluye intereses), `totalInterestAccrued`, `totalOriginationFees` y `totalCustodyFees` (`CollateralLendingPool.sol:73-77`). Caja = `loanToken.balanceOf(pool)`.
+
+### ENT-009 DemoFaucet / DemoOnboarding `[INFERRED]`
+`EuroStablecoinMock.lastFaucet[address]` (cooldown de 24 h, 1 000 EURd); `DemoOnboarding.onboarded[address]`, `enabled` y `admin`. Solo testnet.
 
 ## 2. Fórmulas (SPEC.md:L63-71)
 
@@ -80,9 +86,9 @@ Liquidez en EUR (EURd en Amoy, EURe en mainnet) que aporta `LENDER_ROLE`, la dir
 | INV-001 | Nadie sin KYC vigente puede recibir BTMF, abrir línea, aportar ni disponer. | REQ-KYC-002, REQ-TOKEN-001, REQ-CREDIT-001, REQ-CREDIT-002 | L75 |
 | INV-002 | Tras cualquier `borrow`, `debt + feesOwed ≤ 80 %` del valor del colateral (fuzz, 256 ejecuciones). | REQ-CREDIT-004 | L76 |
 | INV-003 | No se presta ni se retira colateral con el NAV caducado o el oráculo suspendido. | REQ-CREDIT-006, REQ-ORACLE-002, REQ-ORACLE-004 | L77 |
-| INV-004 | Una posición sana (HF ≥ 1) no se puede liquidar; tras liquidar el 50 % vuelve a estar sana. | REQ-LIQ-002, REQ-LIQ-005 | L78 |
+| INV-004 | Una posición sana (HF ≥ 1) no se puede liquidar; tras liquidar el 50 % vuelve a estar sana. ⚠ La segunda parte **no está garantizada por el código** (IR-13): solo se cumple con caídas moderadas. | REQ-LIQ-002, REQ-LIQ-005 | L78 |
 | INV-005 | El ejemplo del Word (colateral 10 M€, línea 5 M€, uso medio 2 M€, un año) produce exactamente 45 000 € de ingreso para el banco. | REQ-FEE-001…004 | L79 |
-| INV-006 | La pausa bloquea préstamos y retiradas, pero no devoluciones. | REQ-OPS-001 | L80 |
+| INV-006 | La pausa bloquea préstamos y retiradas, pero no devoluciones. (Código: también bloquea aportaciones; no bloquea liquidaciones.) | REQ-OPS-001, REQ-OPS-003, REQ-LIQ-008 | L80 |
 
 ## 4. Roles (SPEC.md:L82-94)
 
@@ -97,3 +103,12 @@ Liquidez en EUR (EURd en Amoy, EURe en mainnet) que aporta `LENDER_ROLE`, la dir
 | `LIQUIDATOR_ROLE` | Pool | Tesorería (ejecución de la prenda) |
 
 En producción las claves viven en custodia MPC/HSM (REQ-NFR-SEC-004) y los cambios de parámetros pasan por un timelock (REQ-NFR-SEC-005).
+
+## 5. Invariantes inferidos del código `[INFERRED]`
+
+| ID | Invariante | Ref. |
+|---|---|---|
+| INV-007 | `totalCollateral = Σ posiciones.collateral` (se actualiza en deposit, withdraw y liquidate). | `CollateralLendingPool.sol:201,242,272` |
+| INV-008 | `seized ≤ position.collateral` en toda liquidación. | `CollateralLendingPool.sol:270` |
+| INV-009 | `repay` nunca cobra más que `feesOwed + debt`. | `CollateralLendingPool.sol:370-371` |
+| INV-010 | Ninguna dirección no verificada recibe BTMF, salvo `address(0)` (burn). | `MMFShareToken.sol:96` |

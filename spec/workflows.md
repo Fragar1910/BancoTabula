@@ -40,8 +40,25 @@
 | Endeudada | `repay` total | Colateralizada | REQ-CREDIT-007 |
 | Colateralizada | `withdrawCollateral` | ConLinea | REQ-CREDIT-008 |
 
-### Lagunas detectadas en la máquina de estados (para `reverse-engineer` / `spec-auditor`)
-- No hay transición desde `ConLinea`, `Colateralizada` o `Endeudada` cuando caduca el KYC: ¿qué ocurre con una posición abierta si la empresa deja de estar verificada?
-- No se modela la retirada parcial de colateral desde `Endeudada`.
-- No se modela el caso `Liquidable` → colateral agotado (deuda incobrable).
-- `EnRiesgo` es un estado informativo, porque on-chain solo existe el umbral HF < 1.
+### Transiciones adicionales encontradas en el código (reverse-engineer) [IMPLICIT-RULE]
+
+| Estado origen | Evento / guarda | Estado destino | REQ |
+|---|---|---|---|
+| ConLinea | solo comisión de apertura y sin colateral ⇒ HF = 0 | Liquidable (aparente) | REQ-FEE-007 · IR-01 |
+| Endeudada | `withdrawCollateral` parcial que mantiene el LTV ≤ 80 % | Endeudada | REQ-CREDIT-011 |
+| Cualquiera con posición | KYC caducado o `removeIdentity` | **Bloqueada**: solo `repay` y `liquidate` | REQ-CREDIT-019 · IR-02 |
+| Liquidable | `liquidate` con caída profunda (HF sigue < 1) | Liquidable | IR-13 |
+| Liquidable | `liquidate` que agota el colateral | Deuda incobrable (`BadDebt`) | REQ-LIQ-007 · IR-14 |
+
+`EnRiesgo` sigue siendo un estado informativo (en la UI, LTV usado > 80 %); on-chain no existe.
+
+## WF-003 Ciclo del oráculo [INFERRED]
+
+| Estado | Evento | Destino | Efecto en el pool |
+|---|---|---|---|
+| Válido | `updateNAV` con desviación ≤ 0,5 % | Válido | — |
+| Válido | `updateNAV` con desviación > 0,5 % | Suspendido (el NAV nuevo se guarda) | `borrow`, `withdraw` y `liquidate` revierten |
+| Válido | pasa `heartbeat` sin publicar | Caducado | ídem |
+| Válido | `suspend()` del guardián | Suspendido | ídem |
+| Suspendido / Caducado | `resume()` del guardián | Válido (y `updatedAt = now`, IR-06) | se reanuda |
+| Caducado | `updateNAV` | Válido o Suspendido | — |
