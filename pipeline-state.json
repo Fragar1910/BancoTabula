@@ -2,7 +2,7 @@
   "sddVersion": "2.4.1",
   "hooksVersion": 2,
   "currentStage": "spec-auditor",
-  "lastUpdated": "2026-12-13T13:07:40Z",
+  "lastUpdated": "2026-12-13T13:19:13Z",
   "stages": {
     "requirements-engineer": {
       "status": "done",
@@ -20,10 +20,20 @@
       "note": "completo: contracts.md y adr/ generados (G-12 cerrado)"
     },
     "spec-auditor": {
-      "status": "pending",
-      "outputHash": null,
-      "lastRun": null,
-      "staleReason": null
+      "status": "done",
+      "outputHash": "fb108c1cb9eceaaa",
+      "lastRun": "2026-12-13T13:19:13Z",
+      "staleReason": null,
+      "gate": "FAIL",
+      "report": "audits/AUDIT-v1.0.md",
+      "findings": {
+        "total": 25,
+        "critical": 0,
+        "high": 7,
+        "medium": 15,
+        "low": 3
+      },
+      "next": "spec-auditor --fix"
     },
     "test-planner": {
       "status": "stale",
