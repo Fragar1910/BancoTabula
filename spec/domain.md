@@ -16,6 +16,8 @@
 
 Regla derivada: `isVerified(a)` es verdadero si la identidad está registrada y `now < expiry` (REQ-KYC-002).
 
+**Identidades de infraestructura** (investorType 9: pool, administrador y cuenta `treasury`): se registran **sin caducidad**, con `expiresAt = 2^64 − 1` (REQ-KYC-005). Así su verificación no puede bloquear las aportaciones, retiradas ni liquidaciones de los prestatarios. ⚠ `Deploy.s.sol` las registra con 365 días → **CR-005**. *(AUDIT SIL-002)*
+
 ### ENT-002 FundShare (`MMFShareToken`, BTMF; alias «tMMF» en la NatSpec, REF-01)
 ERC-20 restringido al estilo ERC-3643, que representa participaciones del fondo EUTBL (REQ-RM-005).
 Estado adicional: `frozen[address]` y `paused`. Operaciones del agente: `mint`, `burn`, `freeze`, `forcedTransfer`, `pause`. Consulta: `canTransfer`.
