@@ -19,4 +19,4 @@ runs = 256
 amoy = "${AMOY_RPC_URL}"
 
 [etherscan]
-amoy = { key = "${POLYGONSCAN_API_KEY}", chain = 80002, url = "https://api-amoy.polygonscan.com/api" }
+amoy = { key = "${ETHERSCAN_API_KEY}", chain = 80002 }  # Etherscan API V2 (la API V1 de Polygonscan está retirada)

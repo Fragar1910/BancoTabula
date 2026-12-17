@@ -109,11 +109,11 @@ En producción las claves de estos roles viven en custodia MPC/HSM y los cambios
 
 Para regenerar: `npx @mermaid-js/mermaid-cli -i arquitectura.mmd -o arquitectura.png -s 2 -b "#0a1628"`.
 
-## 8. Relación con los riesgos (sección 08, María Luisa)
+## 8. Relación con los riesgos (sección 08 del análisis de riesgos)
 
 | Riesgo | Control en la demo |
 |---|---|
-| Smart contract | OpenZeppelin 5, ReentrancyGuard, límites de parámetros, 28 tests (incluye fuzz); auditoría externa en el piloto |
+| Smart contract | OpenZeppelin 5, ReentrancyGuard, límites de parámetros, 31 tests (incluye fuzz); auditoría externa en el piloto |
 | Oráculo del NAV | Caducidad + cortacircuitos 0,5 % + revisión humana (`resume`) |
 | Crimen financiero | Whitelist en token y pool; baja inmediata con `removeIdentity`; congelación |
 | Liquidez fin de semana | LTV 80/85, close factor 50 %, banco como liquidador de último recurso |
@@ -123,7 +123,7 @@ Para regenerar: `npx @mermaid-js/mermaid-cli -i arquitectura.mmd -o arquitectura
 ## 9. Plan de despliegue
 
 1. `cd web3 && cp .env.example .env` (clave solo de testnet, POL del faucet de Polygon).
-2. `forge test -vv` (28 tests).
+2. `forge test -vv` (31 tests).
 3. `forge script script/Deploy.s.sol:Deploy --rpc-url amoy --broadcast --verify`.
 4. `./update-abi.sh 80002` → copia ABIs y direcciones a la web.
 5. `cd ../web && npm install && npm run dev`; en Vercel: Root Directory `web`, variable `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`.

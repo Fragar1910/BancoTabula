@@ -24,7 +24,7 @@ flowchart LR
 | Contratos de producto | Solidity 0.8.28, OpenZeppelin 5.4 | Registro KYC, token BTMF, oráculo NAV, pool de crédito | Polygon Amoy (80002) / Anvil (31337) |
 | Contratos de demo | Solidity | EURd (grifo) y DemoOnboarding | solo testnet |
 | Scripts de operación | Foundry scripts, bash, node | Despliegue, publicación del NAV, exportación de ABIs | máquina del operador |
-| RPC | `rpc-amoy.polygon.technology` (o `NEXT_PUBLIC_AMOY_RPC_URL`) | Lectura y envío de transacciones | público, sin SLA |
+| RPC | `polygon-amoy-bor-rpc.publicnode.com` (respaldo: `polygon-amoy.drpc.org`) (o `NEXT_PUBLIC_AMOY_RPC_URL`) | Lectura y envío de transacciones | público, sin SLA |
 
 No hay backend, base de datos, indexador ni CI.
 

@@ -4,9 +4,8 @@ Solidity 0.8.28 · OpenZeppelin 5.4 · forge-std 1.11 (incluidos en `lib/`, no h
 
 ```bash
 forge build
-forge test -vv          # 28 tests: token, oráculo, pool (fuzz incluido) y onboarding
-forge script script/Deploy.s.sol:Deploy --rpc-url amoy --broadcast --verify
-./update-abi.sh 80002   # ABIs + direcciones → ../web/src
+forge test -vv          # 31 tests: token, oráculo, pool (fuzz incluido) y onboarding
+./deploy-amoy.sh        # comprueba saldo, despliega y verifica en Amoy, y copia ABIs + direcciones a ../web/src
 ```
 
 | Contrato | Qué hace |
@@ -18,5 +17,4 @@ forge script script/Deploy.s.sol:Deploy --rpc-url amoy --broadcast --verify
 | `EuroStablecoinMock` (EURd) | Euro de prueba con grifo |
 | `demo/DemoOnboarding` | Alta exprés para visitantes (solo testnet) |
 
-Los tests se han ejecutado con el runner de Solidity de Hardhat 3 (compatible con forge-std): 28/28 en verde.
-Ejecuta `forge test` en tu máquina para confirmarlo con Foundry.
+`forge test` (Foundry 1.3): 31/31 en verde.

@@ -29,7 +29,7 @@ import {DemoOnboarding} from "../src/demo/DemoOnboarding.sol";
  *   Polygon Amoy (chainId 80002):
  *     forge script script/Deploy.s.sol:Deploy --rpc-url amoy --broadcast --verify
  *
- * VARIABLES (.env): PRIVATE_KEY, AMOY_RPC_URL, POLYGONSCAN_API_KEY,
+ * VARIABLES (.env): PRIVATE_KEY, AMOY_RPC_URL, ETHERSCAN_API_KEY,
  *   NAV_HEARTBEAT (s, por defecto 7 días en testnet para que la demo no caduque; 24 h en el piloto)
  */
 contract Deploy is Script {

@@ -6,7 +6,7 @@ import {
   coinbaseWallet,
   walletConnectWallet,
 } from "@rainbow-me/rainbowkit/wallets";
-import { http } from "wagmi";
+import { fallback, http } from "wagmi";
 import { polygonAmoy, foundry } from "wagmi/chains";
 
 // RainbowKit + wagmi + viem, como en el proyecto de trazabilidad de baterías.
@@ -22,7 +22,12 @@ export const wagmiConfig = getDefaultConfig({
   projectId: projectId || "banco-tabula-demo",
   chains: [polygonAmoy, foundry],
   transports: {
-    [polygonAmoy.id]: http(process.env.NEXT_PUBLIC_AMOY_RPC_URL || "https://rpc-amoy.polygon.technology"),
+    // El RPC oficial rpc-amoy.polygon.technology dejó de resolver (dic. 2026): se usan RPC públicos con respaldo.
+    [polygonAmoy.id]: fallback([
+      ...(process.env.NEXT_PUBLIC_AMOY_RPC_URL ? [http(process.env.NEXT_PUBLIC_AMOY_RPC_URL)] : []),
+      http("https://polygon-amoy-bor-rpc.publicnode.com"),
+      http("https://polygon-amoy.drpc.org"),
+    ]),
     [foundry.id]: http("http://127.0.0.1:8545"),
   },
   wallets: hasWalletConnect
