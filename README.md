@@ -5,7 +5,7 @@
 > 🏆 **Best Project Award**, Capstone *"DeFi and institutional on-chain infrastructure"* (MERGE Institute × Tritemius, December 2026).
 > Banco Tabula is a fictitious bank used to present a real-world case brief.
 
-**Live demo:** _VERCEL_URL_ · **Network:** Polygon Amoy testnet (chainId 80002) · **Stack:** Solidity 0.8.28, Foundry, OpenZeppelin 5, Next.js 16, wagmi, viem, RainbowKit
+**Live demo:** [banco-tabula.vercel.app](https://banco-tabula.vercel.app/) · **Network:** Polygon Amoy testnet (chainId 80002) · **Stack:** Solidity 0.8.28, Foundry, OpenZeppelin 5, Next.js 16, wagmi, viem, RainbowKit
 
 ---
 

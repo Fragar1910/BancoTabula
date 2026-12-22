@@ -5,7 +5,7 @@
 > 🏆 **Premio al mejor proyecto** del Capstone *«DeFi e infraestructura on-chain institucional»* (MERGE Institute × Tritemius, diciembre de 2026).
 > Banco Tabula es un banco ficticio que se usa para presentar un caso real.
 
-**Demo en vivo:** _VERCEL_URL_ · **Red:** Polygon Amoy testnet (chainId 80002) · **Stack:** Solidity 0.8.28, Foundry, OpenZeppelin 5, Next.js 16, wagmi, viem, RainbowKit
+**Demo en vivo:** [banco-tabula.vercel.app](https://banco-tabula.vercel.app/) · **Red:** Polygon Amoy testnet (chainId 80002) · **Stack:** Solidity 0.8.28, Foundry, OpenZeppelin 5, Next.js 16, wagmi, viem, RainbowKit
 
 ---
 
